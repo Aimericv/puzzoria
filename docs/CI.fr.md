@@ -39,6 +39,14 @@ base de confiance, avec des permissions en lecture seulement. Il refuse :
 - un job requis absent, dupliqué, ignoré, annulé ou en échec ;
 - une preuve incomplète ou une modification de la PR pendant sa collecte.
 
+Le premier contrôle de la PR #51 doit valider une politique absente de sa base
+`8c1e4df`. Pour cette PR et cette seule base, l'ouverture de la revue exécute
+l'admission et le contrôle final à partir de la révision de confiance
+`045af0c`, dont les scripts ont été validés dans la campagne #54. Le budget
+normal reste à 1 900 minutes et réserve les quatre profils et le contrôle
+final. La preuve générée couvre le commit de fusion réel de #51. Cette
+transition est inactive dès que la tête de `main` avance.
+
 Le reçu lie tête, base, merge testé, run et tentative. Il doit être comparé aux
 révisions courantes au moment de la revue/fusion : avancer `main` le périme.
 Il n'existe aucun cache de succès ni réutilisation entre révisions dans ce lot.
@@ -53,8 +61,12 @@ et `Final validation` de GitHub Actions et une branche à jour. Exiger aussi une
 revue des changements de workflow et de politique selon les accès disponibles.
 Les branches documentation/contrôleur conservent le statut ignoré du job final.
 GitHub considère les jobs ignorés comme réussis pour une règle de branche.
-Une PR externe ou une admission désactivée peut donc produire des statuts
-ignorés. Avant toute fusion applicative, lancer depuis la base de confiance
+Pour fusionner une PR documentation ou contrôleur, vérifier son périmètre
+dans le rapport de CI et le succès effectif de `budget` et `checks` sur les
+révisions courantes. Ces deux périmètres ne demandent pas de reçu applicatif.
+Une PR externe ou une admission désactivée peut produire des statuts ignorés ;
+un résultat ignoré de `budget` ou `checks` ne vaut jamais une autorisation.
+Avant toute fusion applicative, lancer depuis la base de confiance
 `node scripts/autonomy-agent/ci-validation.mjs verify NUMERO_PR ID_RUN`. Cette
 commande en lecture seule exige le succès effectif du job final et de tous les
 jobs de la même tentative. Elle télécharge par identifiant le reçu immuable

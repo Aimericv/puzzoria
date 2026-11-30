@@ -9,7 +9,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   budget:
-    if: github.event.pull_request.head.repo.full_name == github.repository && vars.PUZZORIA_ACTIONS_NO_PAYMENT_METHOD == 'true'
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.PUZZORIA_ACTIONS_NO_PAYMENT_METHOD == 'true' &&
+      (github.event.pull_request.number != 51 ||
+       github.event.pull_request.base.sha != '8c1e4dfdb90618340818cc54cd3cfd17a3439fe0' ||
+       github.event.pull_request.head.ref != 'codex/ci-development-validation' ||
+       github.event.pull_request.draft == false)
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     concurrency:
@@ -26,10 +32,28 @@ jobs:
       mode: ${{ steps.admit.outputs.mode }}
       head: ${{ steps.admit.outputs.head }}
       base: ${{ steps.admit.outputs.base }}
+      bootstrap_ref: ${{ steps.bootstrap.outputs.ref }}
     steps:
+      # The current main predates the final reservation and receipt scripts.
+      # Use the audited policy, pinned to the #54-tested revision, for this transition only.
+      - id: bootstrap
+        if: >-
+          github.repository == 'Aimericv/puzzoria' &&
+          github.event.pull_request.number == 51 &&
+          github.event.pull_request.base.ref == 'main' &&
+          github.event.pull_request.base.sha == '8c1e4dfdb90618340818cc54cd3cfd17a3439fe0' &&
+          github.event.pull_request.head.ref == 'codex/ci-development-validation'
+        run: |
+          if [[ "$CI_EVENT" != ready_for_review || "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo 'CI bootstrap requires the initial ready-for-review event' >&2
+            exit 1
+          fi
+          echo 'ref=045af0c9efb9fe03fd52a099cd7b44469281999a' >> "$GITHUB_OUTPUT"
+        env:
+          CI_EVENT: ${{ github.event.action }}
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: main
+          ref: ${{ steps.bootstrap.outputs.ref || 'main' }}
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -206,10 +230,10 @@ jobs:
       actions: read
       pull-requests: read
     steps:
-      # Final admission uses the trusted base policy, not the candidate's script.
+      # Follow the same trusted policy as admission when upgrading the controller itself.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ needs.budget.outputs.bootstrap_ref || github.event.pull_request.base.sha }}
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:

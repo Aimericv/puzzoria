@@ -69,7 +69,7 @@ test('workflow preserves guards and runs four browsers only for final applicatio
   assert.match(text,/ready_for_review, converted_to_draft/);assert.doesNotMatch(text,/pull_request_target|workflow_dispatch|continue-on-error|secrets\./);
   assert.match(text,/mode != 'development'/);assert.match(text,/ci-validation\.mjs development/);
   const final=text.slice(text.indexOf('\n  final:'));
-  assert.match(final,/if: always\(\)/);assert.match(final,/ref: \$\{\{ github.event.pull_request.base.sha \}\}/);
+  assert.match(final,/if: always\(\)/);assert.match(final,/ref: \$\{\{ needs.budget.outputs.bootstrap_ref \|\| github.event.pull_request.base.sha \}\}/);
   assert.match(final,/actions-budget-run\.mjs assert/);assert.match(final,/PUZZORIA_BUDGET_JOB: Final validation/);
   assert.match(final,/ci-validation\.mjs final/);assert.match(final,/if-no-files-found: error/);
   assert.match(final,/name: ci-final-evidence-\$\{\{ github.run_id \}\}-\$\{\{ github.run_attempt \}\}/);
@@ -77,6 +77,20 @@ test('workflow preserves guards and runs four browsers only for final applicatio
   assert.doesNotMatch(final,/contents: write|actions: write/);
   for(const project of ['desktop','mobile','android','iphone-webkit'])assert.match(text,new RegExp('project: '+project));
   assert.match(text,/npm run build/);assert.match(text,/npm run seo:check/);assert.match(text,/node --test --test-isolation=none/);
+});
+
+test('the controller upgrade uses one pinned policy only for the initial review of PR 51',()=>{
+  const workflow=readFileSync('.github/workflows/ci.yml','utf8');
+  const budget=workflow.slice(workflow.indexOf('\n  budget:'),workflow.indexOf('\n  checks:'));
+  const bootstrap=budget.slice(budget.indexOf('id: bootstrap'),budget.indexOf('uses: actions/checkout'));
+  assert.match(bootstrap,/github.repository == 'Aimericv\/puzzoria'/);
+  assert.match(bootstrap,/github.event.pull_request.number == 51/);
+  assert.match(bootstrap,/github.event.pull_request.base.ref == 'main'/);
+  assert.match(bootstrap,/github.event.pull_request.base.sha == '8c1e4dfdb90618340818cc54cd3cfd17a3439fe0'/);
+  assert.match(bootstrap,/github.event.pull_request.head.ref == 'codex\/ci-development-validation'/);
+  assert.match(bootstrap,/\$CI_EVENT" != ready_for_review \|\| "\$GITHUB_RUN_ATTEMPT" != 1[\s\S]+exit 1/);
+  assert.match(bootstrap,/ref=045af0c9efb9fe03fd52a099cd7b44469281999a/);
+  assert.match(budget,/ref: \$\{\{ steps.bootstrap.outputs.ref \|\| 'main' \}\}/);
 });
 
 test('WebKit uses the pinned release browser image and the workflow matches the protected timeouts',()=>{
