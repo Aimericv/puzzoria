@@ -5,6 +5,36 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "ballon-dor-winners": {
+    method: l(
+      "Start with clues that show several years. One player fills that entire row. Then work through the single awards by decade and check the names you missed in the correction.",
+      "Commence par les indices qui regroupent plusieurs années. Un seul joueur remplit toute la ligne. Repasse ensuite les sacres isolés par décennie et retrouve les noms oubliés dans la correction.",
+      "Empieza por las pistas que agrupan varios años. Un solo jugador completa toda esa fila. Luego repasa los premios individuales por décadas y consulta los nombres que te faltan al terminar.",
+      "Beginne mit Hinweisen, die mehrere Jahre zeigen. Ein Spieler füllt die ganze Zeile. Gehe danach die Einzeltitel nach Jahrzehnten durch und prüfe fehlende Namen in der Auflösung.",
+    ),
+    pitfall: l(
+      "The years are award editions. For the Portuguese winner, enter Cristiano or CR7. The name Ronaldo on its own refers to the Brazilian winner in this quiz.",
+      "Les années indiquent les éditions du trophée. Pour le lauréat portugais, saisis Cristiano ou CR7. Dans ce quiz, Ronaldo seul désigne le lauréat brésilien.",
+      "Los años indican las ediciones del premio. Para el ganador portugués, escribe Cristiano o CR7. En este quiz, Ronaldo a secas se refiere al ganador brasileño.",
+      "Die Jahreszahlen bezeichnen die Preisvergaben. Für den portugiesischen Sieger gib Cristiano oder CR7 ein. Ronaldo allein steht in diesem Quiz für den brasilianischen Gewinner.",
+    ),
+    sources: [{ name: "Ballon d’Or · Palmarès", url: "https://ballondor.com/winners" }],
+  },
+  "euro-winners": {
+    method: l(
+      "Read each clue as the year and venue of a team’s first title. A final could take place abroad, so use the city to recall the match and enter the winning team.",
+      "Chaque indice donne l’année et le lieu d’un premier sacre. La finale pouvait se jouer à l’étranger : sers-toi de la ville pour te rappeler le match, puis saisis la sélection gagnante.",
+      "Cada pista da el año y la ciudad del primer título. La final podía jugarse en otro país: usa la ciudad para recordar el partido y escribe la selección ganadora.",
+      "Jeder Hinweis nennt Jahr und Ort des ersten Titelgewinns. Ein Finale konnte im Ausland stattfinden. Erinnere dich anhand der Stadt an das Spiel und gib den Sieger ein.",
+    ),
+    pitfall: l(
+      "The two former teams keep their names from the finals. The 1968 clue refers to the winning replay in Rome after the first final ended in a draw.",
+      "Les deux anciennes sélections gardent le nom qu’elles portaient en finale. L’indice de 1968 renvoie au match rejoué à Rome après le nul de la première finale.",
+      "Las dos antiguas selecciones conservan el nombre con el que jugaron la final. La pista de 1968 se refiere al desempate disputado en Roma tras el empate de la primera final.",
+      "Die beiden ehemaligen Nationalteams behalten ihre damaligen Namen. Der Hinweis für 1968 bezieht sich auf das Wiederholungsspiel in Rom nach einem Unentschieden im ersten Finale.",
+    ),
+    sources: [{ name: "UEFA · EURO finals", url: "https://www.uefa.com/uefaeuro/history/news/0259-0e5e039dd8b6-ac24fc62a240-1000--all-the-euro-finals-scores-scorers-lineups-and-venues/" }],
+  },
   "europe-map": {
     method: l("Locate coastlines, peninsulas and neighbouring countries before selecting. Use zoom and scroll to inspect small areas; selection alone does not spend your attempt. Confirm when you are ready, then use the corrected location to learn from a mistake.", "Repère les côtes, péninsules et pays voisins avant de sélectionner. Utilise le zoom et le déplacement pour les petites zones ; sélectionner seul ne consomme pas ta tentative. Confirme quand tu es prêt, puis mémorise la correction si tu te trompes.", "Localiza costas, penínsulas y países vecinos antes de seleccionar. Amplía y desplaza el mapa para las zonas pequeñas; seleccionar no consume el intento. Confirma cuando estés listo y aprovecha la corrección si te equivocas.", "Orientiere dich an Küsten, Halbinseln und Nachbarländern. Nutze Zoom und Verschieben für kleine Flächen; die Auswahl allein verbraucht keinen Versuch. Bestätige erst, wenn du bereit bist, und lerne bei Fehlern aus der gezeigten Auflösung."),
     pitfall: l("This is the same 44-country UN M49 scope as our Europe naming quiz. Grey context and disputed areas are not answer targets. Markers for small states are deliberately enlarged; Russia is shown only within the map's cropped extent. Natural Earth supplies simplified boundaries, not live political-control data.", "Le périmètre reprend les 44 pays M49 du quiz de mémoire. Les zones grises de contexte ou disputées ne sont pas des réponses. Les repères des petits États sont volontairement agrandis ; seule la partie de la Russie dans le cadrage est visible. Natural Earth fournit des frontières simplifiées, pas un suivi politique en temps réel.", "Se usan los mismos 44 países M49 que en el quiz de memoria. Las zonas grises de contexto o disputadas no son respuestas. Los marcadores de los Estados pequeños están ampliados y Rusia solo aparece dentro del encuadre. Natural Earth aporta límites simplificados, no información política en tiempo real.", "Es gilt dieselbe M49-Auswahl mit 44 Ländern wie im Länderquiz. Graue Kontext- und Streitgebiete sind keine Antwortziele. Kleinstaaten haben vergrößerte Marker; Russland erscheint nur im Kartenausschnitt. Natural Earth liefert vereinfachte Grenzen, keine aktuellen politischen Kontrolldaten."), sources: [un, { name: "Natural Earth · Map data", url: "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/" }],

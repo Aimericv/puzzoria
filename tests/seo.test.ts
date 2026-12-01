@@ -14,6 +14,7 @@ import {
   jsonLd,
 } from "../src/lib/structured-data";
 import { localizedPath } from "../src/lib/locale-path";
+import { quizTopic, quizTopicPath } from "../src/lib/knowledge-catalog";
 import { locales } from "../src/lib/types";
 
 afterEach(() => vi.useRealTimers());
@@ -118,6 +119,20 @@ describe("SEO canonicalization and international versions", () => {
         entry.url.endsWith("/fr/sudoku/archive/2026-10-01/hard"),
       ),
     ).toBe(true);
+  });
+  it("discovers both football honours quizzes in every language after quiz launch", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
+    const entries = sitemap();
+    for (const id of ["ballon-dor-winners", "euro-winners"]) {
+      const topic = quizTopic(id)!;
+      const urls = Object.fromEntries(locales.map(locale => [locale, siteOrigin + quizTopicPath(locale, topic)]));
+      for (const url of Object.values(urls)) {
+        expect(entries.filter(entry => entry.url === url)).toEqual([
+          expect.objectContaining({ alternates: { languages: { ...urls, "x-default": urls.en } } }),
+        ]);
+      }
+    }
   });
   it("keeps unlimited landing pages indexable without publishing new daily archive URLs", () => {
     vi.useFakeTimers();

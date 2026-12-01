@@ -98,18 +98,26 @@ it("selects observed server quiz cohorts, excluding the current owner, other top
   expect(compareRun(current.run.runId,current.who)).toMatchObject({ samples: 20, successes: 20, fasterThanPercent: 0, quizAverageAnswers: 8 });
 });
 
-it("keeps Ligue 1 completion counts, tied perfect times and personal records coherent", () => {
-  const current: Completion = { ...base, knowledgeSet: "quiz:ligue-1-clubs:v1:fr", answersFound: 10, answersTotal: 10 };
-  const peers = Array.from({ length: 20 }, (_, i) => ({ ...peer(i), knowledgeSet: current.knowledgeSet, answersFound: 10, answersTotal: 10 }));
-  expect(comparisonStatistics(peers, current)).toMatchObject({ fasterThanPercent: 0, quizAverageAnswers: 10 });
-  expect(comparisonStatistics(peers.slice(1), current)).toBeNull();
+it.each([
+  { topic: "ligue-1-clubs", total: 10 },
+  { topic: "ballon-dor-winners", total: 15 },
+  { topic: "euro-winners", total: 10 },
+])("keeps $topic completion counts, tied perfect times and personal records coherent", ({topic, total}) => {
   for (const locale of locales) {
-    for (const found of [0, 4, 10]) {
-      const result = { ...current, locale, answersFound: found, success: found === 10, score: found * 100 };
+    const current: Completion = { ...base, locale, knowledgeSet: `quiz:${topic}:v1:${locale}`, answersFound: total, answersTotal: total };
+    const peers = Array.from({ length: 20 }, (_, i) => ({ ...peer(i), locale, knowledgeSet: current.knowledgeSet, answersFound: total, answersTotal: total }));
+    expect(comparisonStatistics(peers, current)).toMatchObject({ fasterThanPercent: 0, quizAverageAnswers: total });
+    expect(comparisonStatistics(peers.slice(1), current)).toBeNull();
+    for (const found of [0, 4, total]) {
+      const result = { ...current, answersFound: found, success: found === total, score: Math.round(found * 1000 / total) };
       const html = renderToStaticMarkup(createElement(GameComparison, { completion: result, comparison: comparisonStatistics(peers, result)!, locale }));
-      expect(html.includes("data-knowledge-speed")).toBe(found === 10);
+      expect(html.includes("data-knowledge-speed")).toBe(found === total);
     }
+    const history = [
+      { ...peers[0], duration: 60 },
+      { ...peers[1], knowledgeSet: `quiz:world-cup:v1:${locale}`, duration: 1 },
+      { ...peers[2], knowledgeSet: `quiz:${topic}:v2:${locale}`, duration: 1 },
+    ];
+    expect(personalResultStatistics(history, current)).toMatchObject({ bestTime: 30, averageTime: 45 });
   }
-  const history = [{ ...peers[0], duration: 60 }, { ...peers[1], knowledgeSet: "quiz:world-cup:v1:fr", duration: 1 }, { ...peers[2], knowledgeSet: "quiz:ligue-1-clubs:v2:fr", duration: 1 }];
-  expect(personalResultStatistics(history, current)).toMatchObject({ bestTime: 30, averageTime: 45 });
 });

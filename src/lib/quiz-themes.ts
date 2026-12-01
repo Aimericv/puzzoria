@@ -27,7 +27,16 @@ export const quizThemes = [
     description: l("Test your football knowledge with free timed quizzes on Champions League winners, World Cup champions, stadiums and national teams. Also guess a player by his career.", "Teste ta culture foot : clubs vainqueurs de la Ligue des champions, Coupe du monde, stades et sélections. Quiz gratuits au chrono et joueur à deviner par son parcours.", "Pon a prueba tu fútbol con quizzes gratis de Champions, Mundial, estadios y selecciones. Juega contrarreloj o adivina al futbolista por su trayectoria.", "Teste dein Fußballwissen mit kostenlosen Quiz zu Champions League, Weltmeistern, Stadien und Nationalteams. Oder errate einen Spieler anhand seiner Karriere."),
     intro: l("Find a club from its stadium, recall the champions or match a legend to his national team. Every quiz states its historical cutoff and what an answer represents. Prefer a career puzzle? The separate football game reveals a player's clubs in chronological order.", "Retrouve un club grâce à son stade, cite les champions ou associe une légende à sa sélection. Chaque quiz précise sa période et ce qu’on attend comme réponse. Tu préfères les parcours ? Le jeu de footballeur présente ses clubs dans l’ordre chronologique.", "Encuentra un club por su estadio, recuerda campeones o relaciona leyendas y selecciones. Cada quiz aclara su periodo y el tipo de respuesta. Si prefieres trayectorias, el juego de futbolistas muestra los clubes en orden cronológico.", "Finde Vereine anhand ihrer Stadien, zähle Sieger auf oder ordne Legenden ihren Nationalteams zu. Jeder Quiz nennt Zeitraum und Antworttyp. Im separaten Karrierespiel errätst du einen Spieler anhand seiner chronologisch geordneten Vereine."),
     groups: [
-      { title: l("Trophies and winners", "Trophées et palmarès", "Trofeos y campeones", "Titel und Sieger"), text: l("Two different lists: winning clubs in Europe through 2026, and winning national teams at the men's World Cup through 2022. Repeat titles do not create extra answers.", "Deux listes distinctes : clubs champions d’Europe jusqu’en 2026 et sélections championnes du monde masculines jusqu’en 2022. Les titres répétés ne créent pas de réponses supplémentaires.", "Dos listas distintas: clubes campeones de Europa hasta 2026 y selecciones campeonas del Mundial masculino hasta 2022. Repetir título no añade respuestas.", "Zwei verschiedene Listen: Europas Siegervereine bis 2026 und Weltmeisternationen der Männer bis 2022. Mehrere Titel ergeben keine zusätzlichen Antworten."), topics: ["world-cup", "champions-league-winners"] },
+      {
+        title: l("Trophies and winners", "Trophées et palmarès", "Trofeos y campeones", "Titel und Sieger"),
+        text: l(
+          "Recall European Cup clubs, World Cup and Euro national teams, or individual Ballon d’Or winners. Each champion fills one answer even if they won several times.",
+          "Retrouve les clubs vainqueurs de la C1, les sélections championnes du monde ou d’Europe et les lauréats du Ballon d’Or. Chaque champion compte une seule fois, même avec plusieurs titres.",
+          "Recuerda los clubes campeones de Europa, las selecciones ganadoras del Mundial o la Eurocopa y los ganadores del Balón de Oro. Cada campeón cuenta una vez aunque tenga varios títulos.",
+          "Erinnere dich an die Siegervereine im Europapokal, die Welt- und Europameister oder die Gewinner des Ballon d’Or. Jeder Sieger zählt einmal, auch bei mehreren Titeln.",
+        ),
+        topics: ["world-cup", "euro-winners", "champions-league-winners", "ballon-dor-winners"],
+      },
       { title: l("Clubs, grounds and international careers", "Clubs, stades et sélections", "Clubes, estadios y selecciones", "Vereine, Stadien und Nationalteams"), text: l("Separate a club's historical home from its current ground, and a player's senior national team from his birthplace.", "Distingue l’enceinte historique d’un club de son stade actuel, et la sélection senior d’un joueur de son lieu de naissance.", "Distingue el estadio histórico del actual y la selección absoluta de un jugador de su lugar de nacimiento.", "Unterscheide historische und heutige Heimstätten sowie A-Nationalteam und Geburtsland eines Spielers."), topics: ["football-stadiums", "football-national-teams", "ligue-1-clubs"] },
     ],
     methodTitle: l("How to tackle a football quiz", "Comment aborder un quiz de football", "Cómo abordar un quiz de fútbol", "So gehst du Fußball-Quiz an"),
@@ -62,10 +71,12 @@ const related: Record<string, string[]> = {
   "flags": ["countries-world", "countries-europe", "europe-capitals", "landmarks"],
   "landmarks": ["countries-world", "europe-capitals", "flags", "french-regions"],
   "ligue-1-clubs": ["football-stadiums", "football-national-teams", "champions-league-winners", "world-cup"],
-  "world-cup": ["football-national-teams", "champions-league-winners", "football-stadiums", "countries-world"],
-  "champions-league-winners": ["football-stadiums", "world-cup", "football-national-teams", "countries-europe"],
+  "world-cup": ["football-national-teams", "euro-winners", "champions-league-winners", "countries-world"],
+  "champions-league-winners": ["football-stadiums", "ballon-dor-winners", "world-cup", "football-national-teams"],
   "football-stadiums": ["champions-league-winners", "football-national-teams", "world-cup", "ligue-1-clubs"],
   "football-national-teams": ["world-cup", "football-stadiums", "champions-league-winners", "countries-world"],
+  "ballon-dor-winners": ["champions-league-winners", "euro-winners", "ligue-1-clubs", "football-national-teams"],
+  "euro-winners": ["world-cup", "football-national-teams", "ballon-dor-winners", "champions-league-winners"],
 };
 export function relatedQuizTopics(id: string) {
   const ids = related[id] ?? ["general-knowledge", "elements", "authors", "greek-gods", "planets"].filter(other => other !== id).slice(0, 4);
