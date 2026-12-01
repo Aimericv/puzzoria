@@ -2,6 +2,8 @@ import { quizTopics, quizTopic, languages as l, type Localized } from "../knowle
 import { footballDailyPlayersV1 } from "./football-daily-content";
 import expandedContents from "./data/quiz-expansion.v1.json" with { type: "json" };
 import mapCountries from "./data/europe-map.v1.json" with { type: "json" };
+import { africaCapitals } from "./data/africa-capitals.v1";
+import { ligue1Champions } from "./data/ligue-1-champions.v1";
 import { seededRandom, shuffled } from "../random";
 import type { ClubSpell, KnowledgeChallenge, QuizItem } from "../knowledge-types";
 import { normalizeAnswer } from "../knowledge-types";
@@ -14,6 +16,8 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "capitals-africa": africaCapitals,
+  "ligue-1-champions": ligue1Champions,
   // Frozen v1 decks for the award years and final venues documented in quiz-editorial.ts.
   "ballon-dor-winners": [
     row("2000", "Luís Figo", ["Figo"]),

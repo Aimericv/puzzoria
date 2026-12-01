@@ -12,13 +12,18 @@ const honours = [
  { topic: quizTopic("euro-winners")!, answer: "URSS" },
 ];
 
+const newTopics = [
+ { topic: quizTopic("capitals-africa")!, answer: "Sao Tome", clue: / · [\p{L}]$/u },
+ { topic: quizTopic("ligue-1-champions")!, answer: "ASSE", clue: /^1956\/57 · 10 / },
+];
+
 for(const locale of locales){
  test(`quiz acquisition pages in ${locale}: all new pages have useful server HTML, matching metadata and translated links`,async({browser,baseURL})=>{
   test.setTimeout(180000);
   const context=await browser.newContext({baseURL,javaScriptEnabled:false});const page=await context.newPage();
   try{
    await page.goto(`/${locale}/quiz`);await expect(page.locator('.quiz-topic-card')).toHaveCount(quizTopics.length);
-   for(const topic of [...expandedQuizTopics, ...honours.map(entry => entry.topic)]){
+   for(const topic of [...expandedQuizTopics, ...[...honours, ...newTopics].map(entry => entry.topic)]){
     const response=await page.goto(quizTopicPath(locale,topic));expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(topic.title[locale]);await expect(page).toHaveTitle(new RegExp('Puzzoria'));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',topic.description[locale]);
@@ -48,6 +53,33 @@ for(const locale of locales){
   await expect(page).toHaveURL(new RegExp(quizTopicPath(locale,topic)+'$'));await expect(game.locator('.knowledge-start')).toContainText('195');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
+ for (const {topic, answer, clue} of newTopics) {
+  test(`${topic.id} in ${locale}: clues, sticky answer input, progress and correction`, async ({page}) => {
+   const copy = kt(locale);
+   const themePath = quizThemePath(locale, themeForTopic(topic.id)!);
+   const path = quizTopicPath(locale, topic);
+   await page.goto(themePath);
+   await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
+   await page.locator(`.quiz-theme-card[href="${path}"]`).click();
+   await expect(page).toHaveURL(new URL(path, page.url()).href);
+   const game = page.locator('[data-knowledge-game="quiz"]');
+   await game.getByRole("button", {name:copy.start, exact:true}).click();
+   const rows = game.locator("[data-quiz-item]");
+   await expect(rows).toHaveCount(topic.count);
+   await expect(rows.locator(".knowledge-clue").filter({hasText:clue}).first()).toBeVisible();
+   const input = game.getByLabel(copy.answer, {exact:true});
+   await rows.last().scrollIntoViewIfNeeded();
+   await expect(input).toBeInViewport();
+   await input.fill(answer);
+   await game.getByRole("button", {name:copy.submit, exact:true}).click();
+   await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+   page.once("dialog", dialog => dialog.accept());
+   await game.getByRole("button", {name:copy.finish, exact:true}).click();
+   await expect(game.locator('[data-result-metrics="quiz"]')).toContainText(`1/${topic.count}`);
+   await expect(game.locator("[data-quiz-item].missed")).toHaveCount(topic.count - 1);
+  });
+ }
  test(`football honours in ${locale}: theme links, accepted answers and on-screen correction`, async ({page}) => {
   const copy = kt(locale);
   const theme = themeForTopic("ballon-dor-winners")!;

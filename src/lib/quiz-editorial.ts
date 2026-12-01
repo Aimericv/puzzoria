@@ -5,6 +5,44 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "capitals-africa": {
+    method: l(
+      "Enter cities in any order. If you get stuck, use the initial of the localised city name, leaving out a leading article. Common spellings and accents are accepted.",
+      "Saisis les villes dans l’ordre que tu veux. Si tu bloques, utilise l’initiale du nom dans la langue du quiz, sans article. Les variantes courantes et les réponses sans accents sont acceptées.",
+      "Escribe las ciudades en cualquier orden. Si te atascas, usa la inicial del nombre en el idioma del quiz, sin contar el artículo. Se aceptan variantes habituales y respuestas sin tildes.",
+      "Gib Städte in beliebiger Reihenfolge ein. Falls du nicht weiterkommst, hilft der Anfangsbuchstabe des Namens in deiner Quizsprache, ohne Artikel. Gängige Schreibweisen und Eingaben ohne Akzente zählen.",
+    ),
+    pitfall: l(
+      "For South Africa and Eswatini, the clue asks for the administrative capital. Benin and Tanzania use the official capital, and Burundi and Côte d’Ivoire use the political capital. Equatorial Guinea changed its official capital by decree in January 2026.",
+      "Pour l’Afrique du Sud et l’Eswatini, cherche la capitale administrative. Le Bénin et la Tanzanie utilisent leur capitale officielle, le Burundi et la Côte d’Ivoire leur capitale politique. La Guinée équatoriale a changé de capitale officielle par décret en janvier 2026.",
+      "Para Sudáfrica y Esuatini, se pide la capital administrativa. Benín y Tanzania usan la capital oficial, y Burundi y Costa de Marfil la capital política. Guinea Ecuatorial cambió de capital oficial por decreto en enero de 2026.",
+      "Bei Südafrika und Eswatini ist die Verwaltungshauptstadt gesucht. Für Benin und Tansania gilt die offizielle Hauptstadt, für Burundi und Côte d’Ivoire die politische Hauptstadt. Äquatorialguinea hat seine offizielle Hauptstadt per Dekret im Januar 2026 geändert.",
+    ),
+    sources: [
+      un,
+      { name: "UN Statistics Division · World Statistics Pocketbook 2025", url: "https://unstats.un.org/UNSDWebsite/publications/pocketbook/world-stats-pocketbook-2025.pdf" },
+      { name: "South African Government · Capitals", url: "https://www.gov.za/about-sa/south-africa-glance" },
+      { name: "Guinea Ecuatorial · Decreto Ley 1/2026", url: "https://www.guineaecuatorialpress.com/index.php/noticias/decreto_ley_por_el_que_se_declara_la_ciudad_de_la_paz_djibloho_capital_de_la_republica_de_guinea_ecuatorial" },
+    ],
+  },
+  "ligue-1-champions": {
+    method: l(
+      "Use the first title season to place a club in the right era, then use its total to narrow your choices. Common abbreviations such as PSG and OM work. Enter clubs in any order and review the teams you missed at the end.",
+      "Repère l’époque grâce à la saison du premier titre, puis utilise le nombre de sacres pour départager les clubs. Les sigles courants comme PSG et OM fonctionnent. Réponds dans l’ordre que tu veux et retrouve tes oublis dans la correction.",
+      "Sitúa al club en su época con la temporada de su primer título y distingue los posibles candidatos por su número de campeonatos. Se aceptan siglas como PSG y OM. Responde en cualquier orden y repasa los equipos que te falten al final.",
+      "Ordne den Verein anhand seiner ersten Meistersaison zeitlich ein und grenze ihn über die Titelzahl ein. Gängige Kürzel wie PSG und OM zählen. Antworte in beliebiger Reihenfolge und prüfe fehlende Vereine in der Auflösung.",
+    ),
+    pitfall: l(
+      "Olympique Lillois and Lille OSC are separate entries in the official record. The wartime championships and the unawarded 1992/93 season do not count. The official 2019/20 title counts.",
+      "L’Olympique Lillois et le LOSC ont deux entrées distinctes au palmarès. Les championnats de guerre et la saison 1992/93 sans titre attribué sont exclus. Le titre officiel de 2019/20 compte.",
+      "Olympique Lillois y Lille OSC figuran por separado en el palmarés. Quedan fuera los torneos de guerra y la temporada 1992/93, sin campeón. El título oficial de 2019/20 sí cuenta.",
+      "Olympique Lillois und Lille OSC stehen getrennt in der Siegerliste. Kriegsmeisterschaften und die Saison 1992/93 ohne Titelvergabe zählen nicht. Der offizielle Titel von 2019/20 zählt.",
+    ),
+    sources: [
+      { name: "LFP · Le palmarès des champions", url: "https://ligue1.com/fr/articles/l1_article_289-le-palmares-des-champions-de-ligue-1" },
+      { name: "FFF · Palmarès Ligue 1", url: "https://www.fff.fr/475-palmares-ligue-1.html" },
+    ],
+  },
   "ballon-dor-winners": {
     method: l(
       "Start with clues that show several years. One player fills that entire row. Then work through the single awards by decade and check the names you missed in the correction.",

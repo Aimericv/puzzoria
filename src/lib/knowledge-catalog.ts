@@ -6,6 +6,42 @@ export const languages = (en: string, fr: string, es: string, de: string): Local
 export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Localized; description: Localized; scope?: Localized; emoji: string; count: number; seconds: number; category: Localized };
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
+  {
+    id: "capitals-africa",
+    slug: languages("africa-capitals-quiz", "quiz-capitales-afrique", "quiz-capitales-africa", "hauptstaedte-afrikas-quiz"),
+    title: languages("African capitals quiz: all 54 countries", "Quiz capitales d’Afrique : les 54 pays", "Quiz de capitales de África: los 54 países", "Hauptstädte Afrikas: Quiz zu allen 54 Ländern"),
+    description: languages(
+      "Can you name the 54 African capitals? Type answers in any order, use the first-letter clues and check the full answer list after six minutes.",
+      "Connais-tu les capitales des 54 pays d’Afrique ? Réponds dans l’ordre que tu veux, aide-toi des initiales et découvre la correction après six minutes.",
+      "¿Conoces las capitales de los 54 países de África? Responde en cualquier orden, usa las iniciales como pista y revisa las soluciones tras seis minutos.",
+      "Kennst du die Hauptstädte der 54 Länder Afrikas? Antworte in beliebiger Reihenfolge, nutze die Anfangsbuchstaben und sieh nach sechs Minuten die Auflösung.",
+    ),
+    scope: languages(
+      "One capital for each African UN member state. When a country has multiple seats of government, the clue names the role we’re asking for.",
+      "Une capitale par État africain membre de l’ONU. Lorsqu’un pays a plusieurs sièges du pouvoir, l’indice précise la fonction de la capitale demandée.",
+      "Una capital por cada Estado africano miembro de la ONU. Si un país tiene varias sedes de gobierno, la pista indica qué función se busca.",
+      "Eine Hauptstadt pro afrikanischem UN-Mitgliedstaat. Bei mehreren Regierungssitzen nennt der Hinweis die gesuchte Funktion.",
+    ),
+    emoji: "🌍", count: 54, seconds: 360, category: languages("Geography", "Géographie", "Geografía", "Geografie"),
+  },
+  {
+    id: "ligue-1-champions",
+    slug: languages("ligue-1-champions-quiz", "quiz-champions-ligue-1", "quiz-campeones-ligue-1", "ligue-1-meister-quiz"),
+    title: languages("Ligue 1 champions quiz: name all 19 clubs", "Quiz champions de Ligue 1 : les 19 clubs titrés", "Quiz de campeones de la Ligue 1: los 19 clubes", "Ligue-1-Meister-Quiz: Kennst du alle 19 Vereine?"),
+    description: languages(
+      "Name the 19 French football champions from 1932/33 to 2025/26. The season of their first title and their total titles are your clues. You have three minutes.",
+      "Retrouve en trois minutes les 19 clubs champions de France de 1932/33 à 2025/26. Deux indices par club : la saison du premier sacre et le total de titres.",
+      "Nombra los 19 campeones del fútbol francés de 1932/33 a 2025/26. Tienes tres minutos y dos pistas por club: su primer título y el total de campeonatos.",
+      "Nenne in drei Minuten alle 19 französischen Fußballmeister von 1932/33 bis 2025/26. Als Hinweise dienen die erste Meistersaison und die Anzahl der Titel.",
+    ),
+    scope: languages(
+      "One answer per club that won France’s professional top flight through 2025/26, including the seasons before the Ligue 1 name.",
+      "Une réponse par club sacré en première division professionnelle française jusqu’en 2025/26, y compris avant le nom Ligue 1.",
+      "Una respuesta por cada campeón de la primera división profesional francesa hasta 2025/26, incluidas las temporadas anteriores al nombre Ligue 1.",
+      "Eine Antwort pro Meister der höchsten französischen Profiliga bis 2025/26, auch aus der Zeit vor dem Namen Ligue 1.",
+    ),
+    emoji: "🏆", count: 19, seconds: 180, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
   { id: "europe-capitals", slug: languages("european-capitals", "capitales-europe", "capitales-europa", "hauptstaedte-europas"), title: languages("20 European capitals", "20 capitales d’Europe", "20 capitales de Europa", "20 Hauptstädte Europas"), description: languages("Name the capital of each of these twenty European countries.", "Retrouve la capitale de chacun de ces vingt pays européens.", "Encuentra la capital de cada uno de estos veinte países europeos.", "Nenne die Hauptstadt jedes dieser zwanzig europäischen Länder."), emoji: "🌍", count: 20, seconds: 120, category: geography },
   { id: "flags", slug: languages("world-flags", "drapeaux-du-monde", "banderas-del-mundo", "flaggen-der-welt"), title: languages("World flags", "Drapeaux du monde", "Banderas del mundo", "Flaggen der Welt"), description: languages("Recognise fifteen countries by their flag. Country names, not capitals!", "Reconnais quinze pays grâce à leur drapeau. On cherche le pays, pas la capitale !", "Reconoce quince países por su bandera. ¡El país, no la capital!", "Erkenne fünfzehn Länder an ihrer Flagge. Gesucht ist das Land, nicht die Hauptstadt!"), emoji: "🏳️", count: 15, seconds: 90, category: geography },
   { id: "planets", slug: languages("solar-system-planets", "planetes-systeme-solaire", "planetas-sistema-solar", "planeten-sonnensystem"), title: languages("The eight planets", "Les huit planètes", "Los ocho planetas", "Die acht Planeten"), description: languages("From the Sun outwards, fill in the eight planets of the Solar System. Pluto is a dwarf planet.", "Du Soleil vers l’extérieur, retrouve les huit planètes du Système solaire. Pluton est une planète naine.", "Desde el Sol hacia fuera, encuentra los ocho planetas. Plutón es un planeta enano.", "Finde die acht Planeten des Sonnensystems in der Reihenfolge ab der Sonne. Pluto ist ein Zwergplanet."), emoji: "🪐", count: 8, seconds: 60, category: science },
