@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-12",
+  "jobs": {},
+  "runs": {
+    "46641947100": {
+      "attempt": 1,
+      "completed": true
+    },
+    "46642013765": {
+      "attempt": 1,
+      "completed": false
+    }
+  },
+  "reservations": {
+    "46642013765:1": {
+      "run": "46642013765",
+      "attempt": 1,
+      "total": 193,
+      "before": 0,
+      "at": "2026-12-01T12:01:22.317Z",
+      "jobs": {
+        "budget": 8,
+        "checks": 12,
+        "E2E (desktop)": 30,
+        "E2E (mobile)": 30,
+        "E2E (android)": 30,
+        "E2E (iphone-webkit)": 45,
+        "Final validation": 2
+      }
+    }
+  },
+  "lastModelAt": null,
+  "deferredCI": [],
+  "observedAt": "2026-12-01T12:01:22.317Z",
+  "source": "GitHub allocated job timestamps; per-job rounding; all attempts; no billing API credential",
+  "limit": 1900
+}
