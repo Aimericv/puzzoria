@@ -24,7 +24,7 @@ const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(28);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(30);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);
@@ -56,6 +56,37 @@ it("keeps the football honours decks playable, localized and free from ambiguous
    expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
    expect(replayKnowledge(quiz, quiz.items.map(item => ({kind:"answer", value:item.answer})))).toMatchObject({completed:true, success:true, score:1000});
   }
+ }
+});
+it("accepts African capital variants in all locales while respecting the requested function", () => {
+ const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
+ for (const locale of locales) {
+  const quiz = generateKnowledge("quiz", locale, date, "seed", "capitals-africa") as QuizChallenge;
+  expect(quiz.items).toHaveLength(54);
+  expect(quiz.seconds).toBe(360);
+  expect(quiz.cohortKey).toBe(`quiz:capitals-africa:v1:${locale}`);
+  expect(quiz.items.every(item => / · [\p{L}]$/u.test(item.prompt))).toBe(true);
+  expect(replayKnowledge(quiz, answers(["Cape Town", "Lobamba", "Cotonou", "Bujumbura", "Abidjan", "Malabo", "Port Sudan", "Dar es Salaam"])).found).toHaveLength(0);
+  expect(replayKnowledge(quiz, answers(["Pretoria", "Mbabane", "Porto Novo", "Gitega", "Yamusukro", "Ciudad de la Paz", "Jartum", "Dodoma", "El Cairo", "Sao Tome"])).found).toHaveLength(10);
+  expect(replayKnowledge(quiz, answers(quiz.items.map(item => item.answer)))).toMatchObject({completed:true, success:true, score:1000});
+  expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+ }
+});
+it("covers the 87 awarded French top-flight seasons with separate Lille entries and accepted club names", () => {
+ const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
+ for (const locale of locales) {
+  const quiz = generateKnowledge("quiz", locale, date, "seed", "ligue-1-champions") as QuizChallenge;
+  expect(quiz.items).toHaveLength(19);
+  expect(quiz.seconds).toBe(180);
+  expect(quiz.cohortKey).toBe(`quiz:ligue-1-champions:v1:${locale}`);
+  expect(quiz.items.reduce((total, item) => total + Number(item.prompt.split(" · ")[1].split(" ")[0]), 0)).toBe(87);
+  expect(quiz.items.find(item => item.answer === "Paris Saint-Germain")?.prompt).toMatch(/^1985\/86 · 14 /);
+  expect(replayKnowledge(quiz, answers(["Lille", "Olympique Lillois", "PSG", "OM", "Sete", "ASSE"])).found.map(item => item.answer)).toEqual([
+   "Lille OSC", "Olympique Lillois", "Paris Saint-Germain", "Olympique de Marseille", "FC Sète 34", "AS Saint-Étienne",
+  ]);
+  expect(replayKnowledge(quiz, answers(["Paris", "Olympique", "Marseille", "OM"]))).toMatchObject({found:[{answer:"Olympique de Marseille"}], feedback:"duplicate"});
+  expect(replayKnowledge(quiz, answers(quiz.items.map(item => item.answer)))).toMatchObject({completed:true, success:true, score:1000});
+  expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
  }
 });
 it("covers 195 unique countries, explicit regional conventions, all states/capitals and common spelling aliases",()=>{

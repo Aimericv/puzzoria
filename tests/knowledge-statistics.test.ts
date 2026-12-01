@@ -100,6 +100,8 @@ it("selects observed server quiz cohorts, excluding the current owner, other top
 
 it.each([
   { topic: "ligue-1-clubs", total: 10 },
+  { topic: "capitals-africa", total: 54 },
+  { topic: "ligue-1-champions", total: 19 },
   { topic: "ballon-dor-winners", total: 15 },
   { topic: "euro-winners", total: 10 },
 ])("keeps $topic completion counts, tied perfect times and personal records coherent", ({topic, total}) => {
