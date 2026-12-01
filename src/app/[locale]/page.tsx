@@ -13,6 +13,7 @@ import { dateLabel, utcDay } from "@/lib/date";
 import { t } from "@/lib/i18n";
 import { homeMetadata } from "@/lib/seo";
 import { GameCards } from "@/components/cards";
+import { RecentQuizTopics } from "@/components/quiz-topics";
 import { DailyProgress } from "@/components/progress";
 import { ActivityCalendar } from "@/components/activity-calendar";
 import { seoCopy } from "@/lib/seo-content";
@@ -63,6 +64,7 @@ export default async function Home({
           <span>{dateLabel(today, locale)}</span>
         </div>
       </section>
+      <RecentQuizTopics locale={locale} />
       <div className="collection-heading">
         <h2>{m.day}</h2>
         <span>01 — {String(challenges.length).padStart(2,"0")}</span>

@@ -17,7 +17,51 @@ const newTopics = [
  { topic: quizTopic("ligue-1-champions")!, answer: "ASSE", clue: /^1956\/57 · 10 / },
 ];
 
+const homeQuizLabels = {
+ en: { section: "New quizzes", catalogue: "See all quizzes" },
+ fr: { section: "Nouveaux quiz", catalogue: "Voir tous les quiz" },
+ es: { section: "Nuevos quizzes", catalogue: "Ver todos los quizzes" },
+ de: { section: "Neue Quizspiele", catalogue: "Alle Quizspiele ansehen" },
+};
+
 for(const locale of locales){
+ test(`home quiz discovery in ${locale}: visible cards and catalogue navigation`, async ({page}) => {
+  const home = `/${locale}`;
+  const catalogue = `${home}/quiz`;
+  const copy = homeQuizLabels[locale];
+  const response = await page.goto(home);
+  const quizMenu = page.getByRole("navigation", {name:"Puzzoria"}).getByRole("link", {name:"Quiz", exact:true});
+  const section = page.getByRole("region", {name:copy.section});
+  const seeAll = section.getByRole("link", {name:copy.catalogue});
+  await expect(quizMenu).toHaveAttribute("href", catalogue);
+  await expect(quizMenu).toBeInViewport();
+  await expect(seeAll).toHaveAttribute("href", catalogue);
+  const cards = section.locator(".quiz-topic-card");
+  await expect(cards).toHaveCount(4);
+  const latest = [...newTopics, ...honours];
+  const html = await response!.text();
+  for (const [index, {topic}] of latest.entries()) {
+   const path = quizTopicPath(locale, topic);
+   await expect(cards.nth(index)).toHaveAttribute("href", path);
+   await expect(cards.nth(index)).toContainText(topic.title[locale]);
+   expect(html).toContain(`href="${path}"`);
+  }
+  await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
+  await expect(cards.first()).toBeInViewport();
+  for (const {topic} of newTopics) {
+   await cards.filter({hasText:topic.title[locale]}).click();
+   await expect(page.getByRole("heading", {name:topic.title[locale], exact:true, level:1})).toBeVisible();
+   await expect(quizMenu).toHaveAttribute("aria-current", "location");
+   await page.goto(home);
+  }
+  await seeAll.click();
+  await expect(page).toHaveURL(new URL(catalogue, page.url()).href);
+  for (const {topic} of latest) await expect(page.locator(`.quiz-topic-card[href="${quizTopicPath(locale, topic)}"]`)).toBeVisible();
+  await page.goto(home);
+  await quizMenu.click();
+  await expect(page).toHaveURL(new URL(catalogue, page.url()).href);
+  await expect(quizMenu).toHaveAttribute("aria-current", "page");
+ });
  test(`quiz acquisition pages in ${locale}: all new pages have useful server HTML, matching metadata and translated links`,async({browser,baseURL})=>{
   test.setTimeout(180000);
   const context=await browser.newContext({baseURL,javaScriptEnabled:false});const page=await context.newPage();
