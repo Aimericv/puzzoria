@@ -24,7 +24,7 @@ const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(26);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(28);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);
@@ -36,6 +36,26 @@ it("adds sixteen complete four-language playable topics without exposing answers
    expect(measurementPage(path+"?answer=DO-NOT-STORE")).toEqual({page:path,locale,game:"quiz",mode:"practice"});
   }
   const html=renderToStaticMarkup(QuizTopics({locale}));for(const path of paths)expect(html).toContain(`href="${path}"`);
+ }
+});
+it("keeps the football honours decks playable, localized and free from ambiguous answers", () => {
+ const ballotYears = Array.from({ length: 27 }, (_, i) => String(2000 + i)).filter(year => year !== "2020");
+ for (const locale of locales) {
+  const ballot = generateKnowledge("quiz", locale, date, "seed", "ballon-dor-winners") as QuizChallenge;
+  const euro = generateKnowledge("quiz", locale, date, "seed", "euro-winners") as QuizChallenge;
+  expect(ballot.items.flatMap(item => item.prompt.split(" · ")).sort()).toEqual(ballotYears);
+  expect(ballot.items).toHaveLength(15);
+  expect(euro.items.map(item => item.prompt.slice(0, 4))).toEqual(["1960", "1964", "1968", "1972", "1976", "1984", "1988", "1992", "2004", "2016"]);
+  const ronaldo = replayKnowledge(ballot, [{kind:"answer", value:"Ronaldo"}, {kind:"answer", value:"CR7"}, {kind:"answer", value:"Nedved"}]);
+  expect(ronaldo.found.map(item => item.answer)).toEqual(["Ronaldo Nazário", "Cristiano Ronaldo", "Pavel Nedvěd"]);
+  const historicalTeams = replayKnowledge(euro, ["Russia", "Czechia", "URSS", "West Germany", "Tschechoslowakei"].map(value => ({kind:"answer", value})));
+  expect(historicalTeams.found).toHaveLength(3);
+  for (const quiz of [ballot, euro]) {
+   validateChallenge(quiz);
+   expect(quiz.cohortKey).toBe(`quiz:${quiz.topic}:v1:${locale}`);
+   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+   expect(replayKnowledge(quiz, quiz.items.map(item => ({kind:"answer", value:item.answer})))).toMatchObject({completed:true, success:true, score:1000});
+  }
  }
 });
 it("covers 195 unique countries, explicit regional conventions, all states/capitals and common spelling aliases",()=>{
@@ -90,6 +110,6 @@ it("joins trusted page-level Google and playing exports without treating missing
  const r=quizAcquisitionReport(google,analytics);
  expect(r.rows.find(p=>p.topic==="countries-world"&&p.locale==="fr")?.google).toEqual({clicks:4,impressions:120,position:14,rowReturned:true});
  expect(r.rows.find(p=>p.topic==="countries-africa"&&p.locale==="fr")?.google).toEqual({clicks:null,impressions:null,position:null,rowReturned:false});
- expect(r.rows).toHaveLength(104);expect(JSON.stringify(r)).not.toContain("PRIVATE QUERY");
+ expect(r.rows).toHaveLength(quizTopics.length * locales.length);expect(JSON.stringify(r)).not.toContain("PRIVATE QUERY");
  expect(()=>quizAcquisitionReport(google,{})).toThrow();
 });

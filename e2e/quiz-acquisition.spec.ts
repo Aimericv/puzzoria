@@ -1,10 +1,16 @@
 import {expect,test} from "@playwright/test";
 import {expandedQuizTopics} from "../src/lib/quiz-expansion";
-import {quizTopicPath,quizTopics} from "../src/lib/knowledge-catalog";
+import {quizTopic,quizTopicPath,quizTopics} from "../src/lib/knowledge-catalog";
+import {quizThemePath,themeForTopic} from "../src/lib/quiz-themes";
 import {locales} from "../src/lib/types";
 import {kt} from "../src/lib/knowledge-i18n";
 import {rt} from "../src/lib/retention-i18n";
 import {measurementCopy} from "../src/lib/measurement-i18n";
+
+const honours = [
+ { topic: quizTopic("ballon-dor-winners")!, answer: "CR7" },
+ { topic: quizTopic("euro-winners")!, answer: "URSS" },
+];
 
 for(const locale of locales){
  test(`quiz acquisition pages in ${locale}: all new pages have useful server HTML, matching metadata and translated links`,async({browser,baseURL})=>{
@@ -12,13 +18,14 @@ for(const locale of locales){
   const context=await browser.newContext({baseURL,javaScriptEnabled:false});const page=await context.newPage();
   try{
    await page.goto(`/${locale}/quiz`);await expect(page.locator('.quiz-topic-card')).toHaveCount(quizTopics.length);
-   for(const topic of expandedQuizTopics){
+   for(const topic of [...expandedQuizTopics, ...honours.map(entry => entry.topic)]){
     const response=await page.goto(quizTopicPath(locale,topic));expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(topic.title[locale]);await expect(page).toHaveTitle(new RegExp('Puzzoria'));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',topic.description[locale]);
     await expect(page.locator('[data-quiz-scope]')).toHaveText(topic.scope![locale]);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',new RegExp(quizTopicPath(locale,topic)+'$'));
     for(const other of locales)await expect(page.locator(`link[hreflang="${other}"]`)).toHaveAttribute('href',new RegExp(quizTopicPath(other,topic)+'$'));
+    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href',new RegExp(quizTopicPath('en',topic)+'$'));
     await expect(page.locator('.quiz-topics a[href="/'+locale+'/quiz"]')).toBeVisible();
     expect(await page.locator('.quiz-topics .quiz-topic-card').count()).toBeGreaterThan(0);
    }
@@ -40,5 +47,28 @@ for(const locale of locales){
   await result.getByRole('button',{name:rt(locale).playAgain,exact:true}).click();await expect(page.locator('[data-game-root]')).not.toHaveAttribute('data-challenge-id',previous!);
   await expect(page).toHaveURL(new RegExp(quizTopicPath(locale,topic)+'$'));await expect(game.locator('.knowledge-start')).toContainText('195');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+ test(`football honours in ${locale}: theme links, accepted answers and on-screen correction`, async ({page}) => {
+  const copy = kt(locale);
+  const theme = themeForTopic("ballon-dor-winners")!;
+  await page.goto(quizThemePath(locale, theme));
+  await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
+  for (const {topic, answer} of honours) {
+   const path = quizTopicPath(locale, topic);
+   await page.locator(`.quiz-theme-card[href="${path}"]`).click();
+   await expect(page).toHaveURL(new URL(path, page.url()).href);
+   const game = page.locator('[data-knowledge-game="quiz"]');
+   await game.getByRole("button", {name:copy.start, exact:true}).click();
+   await expect(game.locator("[data-quiz-item]")).toHaveCount(topic.count);
+   await game.getByLabel(copy.answer, {exact:true}).fill(answer);
+   await game.getByRole("button", {name:copy.submit, exact:true}).click();
+   await expect(game.locator("[data-quiz-item].found")).toHaveCount(1);
+   page.once("dialog", dialog => dialog.accept());
+   await game.getByRole("button", {name:copy.finish, exact:true}).click();
+   await expect(game.locator('[data-result-metrics="quiz"]')).toContainText(`1/${topic.count}`);
+   await expect(game.locator("[data-quiz-item].missed")).toHaveCount(topic.count - 1);
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+   await page.goto(quizThemePath(locale, theme));
+  }
  });
 }

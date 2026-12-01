@@ -14,6 +14,38 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  // Frozen v1 decks for the award years and final venues documented in quiz-editorial.ts.
+  "ballon-dor-winners": [
+    row("2000", "Luís Figo", ["Figo"]),
+    row("2001", "Michael Owen", ["Owen"]),
+    row("2002", "Ronaldo Nazário", ["Ronaldo", "R9", "Ronaldo Luís Nazário de Lima"]),
+    row("2003", "Pavel Nedvěd", ["Nedvěd"]),
+    row("2004", "Andriy Shevchenko", ["Shevchenko", "Andrei Shevchenko", "Andrij Schewtschenko", "Schewtschenko"]),
+    row("2005", "Ronaldinho", ["Ronaldinho Gaúcho", "Ronaldo de Assis Moreira"]),
+    row("2006", "Fabio Cannavaro", ["Cannavaro"]),
+    row("2007", "Kaká", ["Ricardo Izecson dos Santos Leite"]),
+    row("2008 · 2013 · 2014 · 2016 · 2017", "Cristiano Ronaldo", ["Cristiano", "CR7", "Cristiano Ronaldo dos Santos Aveiro"]),
+    row("2009 · 2010 · 2011 · 2012 · 2015 · 2019 · 2021 · 2023", "Lionel Messi", ["Messi", "Leo Messi", "Lionel Andrés Messi"]),
+    row("2018", "Luka Modrić", ["Modrić"]),
+    row("2022", "Karim Benzema", ["Benzema"]),
+    row("2024", "Rodri", ["Rodrigo Hernández", "Rodrigo Hernández Cascante"]),
+    row("2025", "Ousmane Dembélé", ["Dembélé"]),
+    row("2026", "Harry Kane", ["Kane"]),
+  ],
+  "euro-winners": [
+    row("1960 · Paris", l("Soviet Union", "Union soviétique", "Unión Soviética", "Sowjetunion"), ["USSR", "URSS", "UdSSR", "CCCP", "СССР"]),
+    row("1964 · Madrid", country.spain),
+    row(l("1968 · Rome", "1968 · Rome", "1968 · Roma", "1968 · Rom"), country.italy),
+    row(l("1972 · Brussels", "1972 · Bruxelles", "1972 · Bruselas", "1972 · Brüssel"), country.germany,
+      ["West Germany", "Allemagne de l’Ouest", "Allemagne fédérale", "Alemania Occidental", "Westdeutschland", "RFA", "FRG", "BRD"]),
+    row(l("1976 · Belgrade", "1976 · Belgrade", "1976 · Belgrado", "1976 · Belgrad"),
+      l("Czechoslovakia", "Tchécoslovaquie", "Checoslovaquia", "Tschechoslowakei")),
+    row("1984 · Paris", country.france),
+    row(l("1988 · Munich", "1988 · Munich", "1988 · Múnich", "1988 · München"), country.netherlands, ["Holland", "Hollande", "Holanda"]),
+    row(l("1992 · Gothenburg", "1992 · Göteborg", "1992 · Gotemburgo", "1992 · Göteborg"), country.denmark),
+    row(l("2004 · Lisbon", "2004 · Lisbonne", "2004 · Lisboa", "2004 · Lissabon"), country.greece),
+    row("2016 · Saint-Denis", country.portugal),
+  ],
   // Frozen Ligue 1 clubs v1. See docs/LIGUE-1-QUIZ.fr.md for the sources.
   "ligue-1-clubs": [
     row("Zinédine Zidane · 1992–1996", "Girondins de Bordeaux", ["Bordeaux", "FC Girondins de Bordeaux"]),

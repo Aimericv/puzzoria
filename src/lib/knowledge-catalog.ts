@@ -15,6 +15,42 @@ export const quizTopics: QuizTopic[] = [
   { id: "authors", slug: languages("famous-book-authors", "auteurs-livres-celebres", "autores-libros-famosos", "autoren-beruehmter-buecher"), title: languages("Who wrote these books?", "Qui a écrit ces livres ?", "¿Quién escribió estos libros?", "Wer schrieb diese Bücher?"), description: languages("Match twelve famous books to their authors. A surname is enough.", "Associe douze livres célèbres à leur auteur. Le nom de famille suffit.", "Relaciona doce libros famosos con sus autores. Basta el apellido.", "Ordne zwölf berühmten Büchern ihre Autoren zu. Der Nachname genügt."), emoji: "📚", count: 12, seconds: 120, category: languages("Literature", "Littérature", "Literatura", "Literatur") },
   { id: "greek-gods", slug: languages("greek-gods", "dieux-grecs", "dioses-griegos", "griechische-goetter"), title: languages("Greek gods and goddesses", "Dieux et déesses grecs", "Dioses y diosas griegos", "Griechische Götter und Göttinnen"), description: languages("Twelve clues from Greek mythology. Use Greek names rather than their Roman equivalents.", "Douze indices de mythologie grecque. Utilise les noms grecs, pas leurs équivalents romains.", "Doce pistas de mitología griega. Usa los nombres griegos, no los romanos.", "Zwölf Hinweise zur griechischen Mythologie. Gesucht sind die griechischen, nicht die römischen Namen."), emoji: "⚡", count: 12, seconds: 90, category: languages("Mythology", "Mythologie", "Mitología", "Mythologie") },
   { id: "ligue-1-clubs", slug: languages("ligue-1-quiz", "quiz-ligue-1", "quiz-ligue-1", "ligue-1-quiz"), title: languages("Ligue 1 quiz: players and clubs", "Quiz Ligue 1 : joueurs et clubs", "Quiz Ligue 1: jugadores y clubes", "Ligue-1-Quiz: Spieler und Vereine"), description: languages("Find ten French top-flight clubs from a player and his years there. Historical spells, not the current league table. Ten clubs in 120 seconds.", "Retrouve dix clubs de Ligue 1 grâce à un joueur et ses années au club. Des passages historiques, pas le classement actuel. Dix clubs en 120 secondes.", "Encuentra diez clubes de la primera división francesa por un jugador y sus años allí. Etapas históricas, no la clasificación actual. Diez clubes en 120 segundos.", "Finde zehn französische Erstligavereine anhand eines Spielers und seiner Jahre dort. Historische Stationen, keine aktuelle Tabelle. Zehn Vereine in 120 Sekunden."), scope: languages("Name the club, not the player. Each club appears once. Historical French first-division spells, including Monaco; this is not the current season’s membership.", "Donne le club, pas le joueur. Chaque club apparaît une fois. Passages historiques en première division française, Monaco compris ; ce n’est pas la liste de la saison actuelle.", "Escribe el club, no el jugador. Cada club aparece una vez. Etapas históricas en primera división francesa, incluido Mónaco; no es la lista de la temporada actual.", "Gesucht ist der Verein, nicht der Spieler. Jeder Verein kommt einmal vor. Historische Stationen in Frankreichs erster Liga, einschließlich Monaco; keine Liste der aktuellen Saison."), emoji: "⚽", count: 10, seconds: 120, category: languages("Football", "Football", "Fútbol", "Fußball") },
+  {
+    id: "ballon-dor-winners",
+    slug: languages("ballon-dor-winners-quiz", "quiz-vainqueurs-ballon-d-or", "quiz-ganadores-balon-de-oro", "ballon-dor-sieger-quiz"),
+    title: languages("Ballon d’Or winners quiz (2000–2026)", "Quiz des vainqueurs du Ballon d’Or (2000–2026)", "Quiz de ganadores del Balón de Oro (2000–2026)", "Ballon-d’Or-Sieger (2000–2026): das Quiz"),
+    description: languages(
+      "Name the 15 men who won the Ballon d’Or between 2000 and 2026. Use their winning years as clues and see how many you can recall in two minutes.",
+      "Retrouve les 15 lauréats du Ballon d’Or masculin entre 2000 et 2026. Leurs années de victoire te servent d’indices. Tu as deux minutes.",
+      "Recuerda a los 15 ganadores del Balón de Oro masculino entre 2000 y 2026. Los años en que ganaron son tus pistas. Tienes dos minutos.",
+      "Finde die 15 Gewinner des Ballon d’Or der Männer von 2000 bis 2026. Ihre Siegerjahre dienen als Hinweise. Du hast zwei Minuten.",
+    ),
+    scope: languages(
+      "One answer per winner, covering the men’s awards from 2000 through 2026. No prize was awarded in 2020.",
+      "Un nom par lauréat du trophée masculin, de 2000 à 2026 inclus. Le prix n’a pas été décerné en 2020.",
+      "Un nombre por ganador del premio masculino de 2000 a 2026, ambos incluidos. En 2020 no se entregó el premio.",
+      "Eine Antwort pro Gewinner des Männerpreises von 2000 bis einschließlich 2026. 2020 wurde der Preis nicht vergeben.",
+    ),
+    emoji: "⚽", count: 15, seconds: 120, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
+  {
+    id: "euro-winners",
+    slug: languages("euro-winners-quiz", "quiz-vainqueurs-euro-football", "quiz-campeones-eurocopa", "fussball-europameister-quiz"),
+    title: languages("UEFA Euro winners quiz (1960–2024)", "Quiz des vainqueurs de l’Euro de football (1960–2024)", "Quiz de campeones de la Eurocopa (1960–2024)", "Fußball-Europameister (1960–2024): das Quiz"),
+    description: languages(
+      "Find the ten teams that won the men’s European Championship from 1960 to 2024. The year and city of each team’s first title are your clues.",
+      "Retrouve les dix sélections qui ont remporté l’Euro masculin de 1960 à 2024. L’année et la ville de leur premier titre servent d’indices.",
+      "Encuentra a las diez selecciones campeonas de la Eurocopa masculina entre 1960 y 2024. La ciudad y el año de su primer título son tus pistas.",
+      "Finde die zehn Siegerteams der Männer-EM von 1960 bis 2024. Jahr und Stadt des ersten Titelgewinns dienen als Hinweise.",
+    ),
+    scope: languages(
+      "Name the teams as they competed, including the Soviet Union and Czechoslovakia. West Germany and Germany share one answer.",
+      "Les sélections historiques gardent leur nom, dont l’URSS et la Tchécoslovaquie. L’Allemagne de l’Ouest et l’Allemagne comptent pour une réponse.",
+      "Se conservan los nombres históricos de las selecciones, como la URSS y Checoslovaquia. Alemania Occidental y Alemania cuentan como una respuesta.",
+      "Historische Teams wie die Sowjetunion und die Tschechoslowakei behalten ihre Namen. Westdeutschland und Deutschland zählen als eine Antwort.",
+    ),
+    emoji: "🏆", count: 10, seconds: 90, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
   ...expandedQuizTopics,
   europeMapTopic,
 ];
