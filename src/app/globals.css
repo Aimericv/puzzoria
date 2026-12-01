@@ -472,6 +472,24 @@ h1 {
   color: var(--muted);
   font-size: 0.85rem;
 }
+.home-recent-quizzes {
+  margin-bottom: 36px;
+}
+.home-recent-quizzes .collection-heading {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.home-recent-quizzes h2 {
+  font-size: 1.25rem;
+}
+.home-recent-quizzes .collection-heading a {
+  color: var(--blue);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .game-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2973,8 +2991,12 @@ tr:last-child td {
   }
 }
 @media (max-width: 580px) {
+  .site-header nav {
+    gap: 0 6px;
+  }
   .site-header .nav-link {
-    padding: 8px 7px;
+    min-height: 44px;
+    padding: 6px 4px;
     font-size: 0.75rem;
   }
   .achievements ul {

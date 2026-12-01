@@ -42,23 +42,26 @@ export function Header({ locale }: { locale: Locale }) {
         <nav aria-label={m.completeLabel}>
           {[
             ["", m.games],
+            ["/quiz", "Quiz"],
             ["/archive", m.archive],
             ["/stats", m.stats],
             ["/leaderboards", rt(locale).leaderboards],
             ["/account", rt(locale).account],
-          ].map(([path, label]) => (
-            <Link
-              key={path}
-              className={
-                pathname === `/${locale}${path}`
-                  ? "nav-link active"
-                  : "nav-link"
-              }
-              href={`/${locale}${path}`}
-            >
-              {label}
-            </Link>
-          ))}
+          ].map(([path, label]) => {
+            const href = `/${locale}${path}`;
+            const current = pathname === href;
+            const inQuizSection = path === "/quiz" && pathname.startsWith(`${href}/`);
+            return (
+              <Link
+                key={path}
+                className={current || inQuizSection ? "nav-link active" : "nav-link"}
+                aria-current={current ? "page" : inQuizSection ? "location" : undefined}
+                href={href}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
         <div className="header-tools">
           <span className="header-streak" title={m.currentStreak}>
