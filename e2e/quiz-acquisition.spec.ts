@@ -66,7 +66,7 @@ for(const locale of locales){
    await game.getByRole("button", {name:copy.start, exact:true}).click();
    const rows = game.locator("[data-quiz-item]");
    await expect(rows).toHaveCount(topic.count);
-   await expect(rows.filter({hasText:clue}).first()).toBeVisible();
+   await expect(rows.locator(".knowledge-clue").filter({hasText:clue}).first()).toBeVisible();
    const input = game.getByLabel(copy.answer, {exact:true});
    await rows.last().scrollIntoViewIfNeeded();
    await expect(input).toBeInViewport();
