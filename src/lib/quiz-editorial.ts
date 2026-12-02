@@ -5,6 +5,42 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "copa-america-winners": {
+    method: l(
+      "Pick an edition from the list or work through them in order. The selected year and host stay above the answer field. Start with the finals you remember, then try the early tournaments.",
+      "Choisis une édition ou suis la chronologie. L’année et le pays hôte restent au-dessus de la réponse. Commence par les finales dont tu te souviens, puis essaie les plus anciennes.",
+      "Elige una edición o sigue el orden cronológico. El año y la sede quedan sobre la casilla de respuesta. Empieza por las finales que recuerdes y vuelve a las ediciones antiguas.",
+      "Wähle eine Ausgabe oder gehe chronologisch vor. Über dem Eingabefeld stehen Jahr und Gastgeber. Fang mit den Endspielen an, an die du dich erinnerst, und gehe dann weiter zurück.",
+    ),
+    pitfall: l(
+      "Two separate tournaments took place in 1959, in Argentina in March and Ecuador in December. In 1975, 1979 and 1983, matches were played in several countries.",
+      "Deux tournois ont eu lieu en 1959, en Argentine en mars puis en Équateur en décembre. En 1975, 1979 et 1983, les matches se sont joués dans plusieurs pays.",
+      "En 1959 se jugaron dos torneos: en Argentina en marzo y en Ecuador en diciembre. En 1975, 1979 y 1983, los partidos se disputaron en varios países.",
+      "1959 gab es zwei Ausgaben: im März in Argentinien und im Dezember in Ecuador. 1975, 1979 und 1983 wurden die Spiele in mehreren Ländern ausgetragen.",
+    ),
+    sources: [
+      { name: "CONMEBOL · All Copa América editions", url: "https://copaamerica.com/en/news/all-conmebol-copa-america-editions-champions-host-nations-best-players" },
+      { name: "CONMEBOL · The 1959 edition in Ecuador", url: "https://copaamerica.com/es/novedades/decimo-titulo-para-uruguay-en-1959" },
+    ],
+  },
+  "flags-south-america": {
+    method: l(
+      "Look at the arrangement first: stripes, a diamond or arrowheads. Next check where the stars, sun or coat of arms sit. Type the country names in any order, with or without accents.",
+      "Observe d’abord la disposition : bandes, losange ou pointes de flèche. Repère ensuite la position des étoiles, du soleil ou des armoiries. Saisis les pays dans l’ordre que tu veux, avec ou sans accents.",
+      "Fíjate primero en la disposición: franjas, rombo o puntas de flecha. Después busca las estrellas, el sol o el escudo. Escribe los países en cualquier orden, con o sin tildes.",
+      "Achte zuerst auf Streifen, Rauten oder Pfeilspitzen. Schau dann, wo Sterne, Sonne oder Wappen stehen. Die Ländernamen kannst du mit oder ohne Akzente in beliebiger Reihenfolge eingeben.",
+    ),
+    pitfall: l(
+      "Some countries have civil and state variants. The quiz shows one design per country, including Peru’s civil flag. French Guiana belongs to France and is outside the twelve independent states.",
+      "Certains pays ont des variantes civiles et d’État. Le quiz montre un modèle par pays, dont le drapeau civil du Pérou. La Guyane française fait partie de la France.",
+      "Algunos países tienen variantes civiles y estatales. Se muestra un modelo por país, incluida la bandera civil del Perú. La Guayana Francesa forma parte de Francia.",
+      "Einige Länder haben zivile und amtliche Varianten. Das Quiz zeigt eine Version pro Land, darunter Perus Zivilflagge. Französisch-Guayana gehört zu Frankreich.",
+    ),
+    sources: [
+      un,
+      { name: "flag-icons · MIT", url: "https://github.com/lipis/flag-icons/tree/7aa5b2bdddd570ece62c812c0cb588ccdc099e2e" },
+    ],
+  },
   "world-cup-top-scorers": {
     method: l(
       "Start with the names from recent tournaments, then use the first scoring edition to separate players from the same national team. If you remember a surname shared by two scorers, enter their full names.",

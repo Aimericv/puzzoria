@@ -18,15 +18,20 @@ import { useLocalPreview } from "./local-preview-context";
 import { MapQuiz, useMapGeometry } from "./map-quiz";
 import { mapCopy } from "@/lib/map-i18n";
 import { smoothScrollTo } from "@/lib/smooth-scroll";
+import { editionAnswer, editionCopy, editionWinner } from "@/lib/quiz-edition";
+import { SouthAmericaFlag, SouthAmericaFlagReview } from "./south-america-flags";
 
 const validDraft = (v: unknown): v is {result: KnowledgeState | null} => !!v && typeof v === "object" && "result" in v && (v.result === null || typeof v.result === "object");
 export function KnowledgeGame({challenge:c,locale}:{challenge:PublicKnowledge;locale:Locale}) {
   const map=c.kind==="quiz"&&c.format==="map", mapText=mapCopy(locale), geometry=useMapGeometry(map?c.mapId:undefined);
+  const editions = c.kind === "quiz" && c.topic === "copa-america-winners";
+  const flags = c.kind === "quiz" && c.topic === "flags-south-america";
   const m=kt(locale), session=useGameSession(c,locale), sessionRef=useRef(session), preview=useLocalPreview();
   const draft=useStoredState<{result:KnowledgeState|null}>(`dailygrid:game:${c.id}`,{result:null},validDraft), {setValue:setDraft}=draft;
   const [state,setState]=useState<KnowledgeState>(initialKnowledge), [loaded,setLoaded]=useState(false), [startedAt,setStartedAt]=useState<string|null>(c.roomStartedAt??null), [now,setNow]=useState(0), [input,setInput]=useState(""), [busy,setBusy]=useState(false), [error,setError]=useState("");
   const current=useRef(state), locked=useRef(false), inputRef=useRef<HTMLInputElement>(null), offset=useRef(0), lastAuto=useRef("");
   const [serverOffset,setServerOffset]=useState(0);
+  const [selectedEdition, setSelectedEdition] = useState<string>();
   const mapRoot=useRef<HTMLDivElement>(null), scrolledMap=useRef('');
   useEffect(()=>{
     if(!map||!loaded||!startedAt||!geometry.asset||state.completed||preview)return;
@@ -66,22 +71,32 @@ export function KnowledgeGame({challenge:c,locale}:{challenge:PublicKnowledge;lo
       const data=await submitPlay(c,{step,sequence:current.current.sequence});
       const next=data.state as KnowledgeState;
       current.current=next;setState(next);setDraft({result:next});
-      if(step.kind==="answer" && (c.kind==="football" || next.feedback==="correct" || next.feedback==="duplicate") && inputRef.current?.value===step.value) {setInput("");lastAuto.current="";}
+      if (editions && c.kind === "quiz" && step.kind === "answer" && next.feedback === "correct") {
+        const last = Number(next.found.at(-1)?.id);
+        const following = c.items.slice(last + 1).find(item => !next.found.some(found => found.id === item.id));
+        setSelectedEdition(following?.id);
+      }
+      if(step.kind==="answer" && (c.kind==="football" || next.feedback==="correct" || next.feedback==="duplicate")) {
+        const typed = inputRef.current?.value;
+        if (typed !== undefined && (editions ? editionWinner(step.value) === typed.trim() : typed === step.value)) {
+          setInput("");lastAuto.current="";
+        }
+      }
       if(data.completion) sessionRef.current.finish(next.success,next.score,c.kind==="football"?next.guesses.length:undefined);
     } catch(e) {
       setError(e instanceof Error?e.message:"networkError");
       try { accept(await reservePlay(c)); } catch { /* Keep the owned draft until a retry succeeds. */ }
     } finally {locked.current=false;setBusy(false);inputRef.current?.focus({preventScroll:true});}
-  },[c,preview,loaded,startedAt,setDraft,accept,setError]);
+  },[c,preview,loaded,startedAt,setDraft,accept,setError,editions]);
   const seconds=c.kind==="quiz"&&startedAt ? Math.max(0,Math.ceil((Date.parse(startedAt)+c.seconds*1000-now)/1000)) : null;
   useEffect(()=>{
     if(seconds===0 && !state.completed && !busy && !error) void act({kind:"finish"});
   },[seconds,state.completed,busy,error,act]);
   useEffect(()=>{
-    if(c.kind!=="quiz" || !startedAt || state.completed || !input.trim() || busy || error) return;
+    if(c.kind!=="quiz" || editions || !startedAt || state.completed || !input.trim() || busy || error) return;
     const timer=setTimeout(()=>{if(lastAuto.current!==input){lastAuto.current=input;void act({kind:"answer",value:input});}},650);
     return ()=>clearTimeout(timer);
-  },[c.kind,startedAt,state.completed,input,busy,error,act]);
+  },[c.kind,editions,startedAt,state.completed,input,busy,error,act]);
   async function start(){
     if(locked.current || !loaded || !sessionRef.current.ready) return;
     locked.current=true;setBusy(true);setError("");
@@ -93,23 +108,41 @@ export function KnowledgeGame({challenge:c,locale}:{challenge:PublicKnowledge;lo
   const title=c.kind==="quiz"?c.title:m.footballName;
   const numbered=c.kind==="quiz"&&!map&&c.items.every(item=>/^\d+$/.test(item.prompt));
   const longAnswers=c.kind==="quiz"&&c.items.length>16;
+  const editionsLeft = editions ? c.items.filter(item => !shown.found.some(found => found.id === item.id)) : [];
+  const selectedIndex = editionsLeft.findIndex(item => item.id === selectedEdition);
+  const edition = editionsLeft[Math.max(0, selectedIndex)];
+  function chooseEdition(id: string) {
+    setSelectedEdition(id);
+    setInput("");
+    setState(previous => ({ ...previous, feedback: null }));
+    inputRef.current?.focus({ preventScroll: true });
+  }
   return <div ref={mapRoot} tabIndex={map?-1:undefined} className={`knowledge-game knowledge-${c.kind}${map?` knowledge-map${started&&!shown.completed?' knowledge-map-active':''}`:c.kind==="quiz"?" knowledge-text-quiz":""}`} data-knowledge-game={c.kind}>
     {c.kind==="football"&&<FootballMode challenge={c} locale={locale} serverOffset={serverOffset}/>}
     <header className="knowledge-heading"><span className="knowledge-mark" aria-hidden="true">{c.kind==="quiz"?<Timer size={27}/>:<Goal size={27}/>}</span><div><small>{c.kind==="quiz"?m.theme:m.footballCategory}</small><h2>{title}</h2></div></header>
-    {!started ? <div className="knowledge-start"><p>{map?mapText.ready:c.kind==="quiz"?m.readyQuiz:c.mode!=="practice"?footballDailyCopy(locale).ready:m.readyFootball}</p>{c.kind==="quiz"&&<p className="knowledge-format"><strong>{c.items.length}</strong> {m.total.toLocaleLowerCase(locale)} <span>·</span> <Clock3 size={17}/> {clockText(c.seconds)}</p>}<button type="button" className="primary-button" disabled={!loaded||busy||!session.ready||!draft.ready||map&&!geometry.asset} onClick={()=>void start()}>{loaded?m.start:m.loading}</button></div> : <>
+    {!started ? <div className="knowledge-start"><p>{editions?editionCopy.ready[locale]:map?mapText.ready:c.kind==="quiz"?m.readyQuiz:c.mode!=="practice"?footballDailyCopy(locale).ready:m.readyFootball}</p>{c.kind==="quiz"&&<p className="knowledge-format"><strong>{c.items.length}</strong> {m.total.toLocaleLowerCase(locale)} <span>·</span> <Clock3 size={17}/> {clockText(c.seconds)}</p>}<button type="button" className="primary-button" disabled={!loaded||busy||!session.ready||!draft.ready||map&&!geometry.asset} onClick={()=>void start()}>{loaded?m.start:m.loading}</button></div> : <>
       <div className="knowledge-scoreboard">
         {c.kind==="quiz"?<><div><span>{map?mapText.score:m.found}</span><strong>{shown.found.length}<small>/{c.items.length}</small></strong></div><div className={seconds!==null&&seconds<=15&&!shown.completed?"urgent":""}><span>{m.remaining}</span><strong>{clockText(shown.completed&&completion?Math.max(0,c.seconds-completion.duration):seconds??c.seconds)}</strong></div></>:<><div><span>{m.attempts}</span><strong>{shown.guesses.length}<small>/{c.attempts}</small></strong></div><div><span>{m.career}</span><strong>{c.clubs.length} <Goal size={20}/></strong></div></>}
       </div>
       {c.kind==="quiz"&&<div className="knowledge-progress" role="progressbar" aria-label={map?mapText.progress:m.found} aria-valuenow={map?shown.map?.index??0:shown.found.length} aria-valuemin={0} aria-valuemax={c.items.length}><span style={{width:`${(map?shown.map?.index??0:shown.found.length)*100/c.items.length}%`}}/></div>}
-      {!shown.completed&&!map&&<form className="knowledge-answer-form" onSubmit={e=>{e.preventDefault();lastAuto.current=input;void act({kind:"answer",value:input});}}>
+      {!shown.completed&&!map&&<form className="knowledge-answer-form" onSubmit={e=>{
+        e.preventDefault();
+        if (editions && (!edition || !normalizeAnswer(input))) return;
+        lastAuto.current=input;
+        void act({kind:"answer",value:edition ? editionAnswer(edition.id, input) : input});
+      }}>
         {c.kind==="quiz"&&<span className={`knowledge-form-clock${seconds!==null&&seconds<=15?" urgent":""}`} aria-label={m.remaining}><Clock3 size={15}/>{clockText(seconds??c.seconds)}</span>}
-        <label htmlFor={`knowledge-answer-${c.id}`}>{c.kind==="quiz"?m.answer:m.player}</label><div><input id={`knowledge-answer-${c.id}`} ref={inputRef} value={input} onChange={e=>setInput(e.target.value)} maxLength={100} autoComplete="off" autoCapitalize="words" spellCheck={false} readOnly={busy} disabled={!started} enterKeyHint="go"/><button className="primary-button" disabled={disabled||!input.trim()}><Send size={17}/>{m.submit}</button></div>
+        <label htmlFor={`knowledge-answer-${c.id}`}>{c.kind==="quiz"?m.answer:m.player}{edition&&<strong data-active-edition> · {edition.prompt}</strong>}</label><div><input id={`knowledge-answer-${c.id}`} ref={inputRef} value={input} onChange={e=>setInput(e.target.value)} maxLength={editions?95:100} autoComplete="off" autoCapitalize="words" spellCheck={false} readOnly={busy} disabled={!started} enterKeyHint="go"/><button className="primary-button" disabled={disabled||!input.trim()}><Send size={17}/>{m.submit}</button></div>
+        {editionsLeft.length>1&&<button type="button" className="text-button quiz-edition-next" disabled={disabled} onClick={()=>chooseEdition(editionsLeft[(Math.max(0, selectedIndex)+1)%editionsLeft.length].id)}>{editionCopy.next[locale]}</button>}
         <p className={`knowledge-feedback ${shown.feedback??""}`} role="status">{shown.feedback?m[shown.feedback]:"\u00a0"}</p>
       </form>}
-      {c.kind==="quiz"?!map&&<div className={`knowledge-answer-grid${numbered?" numbered-answers":""}${longAnswers?" long-answer-list":""}`} aria-label={m.solution} role={longAnswers?"region":undefined} tabIndex={longAnswers?0:undefined}>{c.items.map(item=>{
+      {c.kind==="quiz"?!map&&<div className={`knowledge-answer-grid${numbered?" numbered-answers":""}${longAnswers?" long-answer-list":""}${flags?" knowledge-flag-grid":""}`} aria-label={m.solution} role={longAnswers?"region":undefined} tabIndex={longAnswers?0:undefined}>{c.items.map(item=>{
         const found=shown.found.find(a=>a.id===item.id),answer=found?.answer??shown.reveal?.find(a=>a.id===item.id)?.answer;
         const flag=c.topic==="flags"?[...item.prompt].map(v=>String.fromCharCode(v.codePointAt(0)!-0x1f1e6+97)).join(""):null;
-        return <div key={item.id} className={`knowledge-answer-row${found?" found":shown.completed?" missed":""}`} data-quiz-item={item.id}><span className="knowledge-clue">{flag?<Image src={`/flags/${flag}.svg`} width={44} height={30} alt={`${m.quizCategory} ${Number(item.id)+1}`} unoptimized/>:item.prompt}</span><span>{answer??"—"}</span>{found&&<Check size={15} aria-hidden="true"/>}</div>;
+        const caption = editions && answer ? editionWinner(answer) : answer;
+        const rowClass = `knowledge-answer-row${found?" found":shown.completed?" missed":""}`;
+        if (editions && !found && !shown.completed) return <button key={item.id} type="button" className={`${rowClass} quiz-edition-row`} data-quiz-item={item.id} aria-pressed={edition?.id === item.id} disabled={disabled} onClick={()=>chooseEdition(item.id)}><span className="knowledge-clue">{item.prompt}</span></button>;
+        return <div key={item.id} className={rowClass} data-quiz-item={item.id}><span className="knowledge-clue">{flags?<SouthAmericaFlag image={item.prompt} locale={locale}/>:flag?<Image src={`/flags/${flag}.svg`} width={44} height={30} alt={`${m.quizCategory} ${Number(item.id)+1}`} unoptimized/>:item.prompt}</span><span>{caption??"—"}</span>{found&&<Check size={15} aria-hidden="true"/>}</div>;
       })}</div>:<><FootballCareer clubs={c.clubs} locale={locale}/>{!!shown.guesses.length&&<ol className="football-guesses" aria-label={m.attempts}>{shown.guesses.map((guess,i)=><li key={i} className={shown.success&&i===shown.guesses.length-1?"correct":""}>{i+1}. {guess}{shown.success&&i===shown.guesses.length-1?" ✓":" ✕"}</li>)}</ol>}</>}
       {!shown.completed&&!map&&<button type="button" className="knowledge-give-up" disabled={disabled} onClick={()=>{if(window.confirm(m.confirmFinish))void act({kind:"finish"});}}>{m.finish}</button>}
     </>}
@@ -126,6 +159,6 @@ export function KnowledgeGame({challenge:c,locale}:{challenge:PublicKnowledge;lo
       c.kind==="quiz"?c.title:c.clubs.map(s=>s.club).join(" → "),
       c.kind==="quiz"?`${shown.found.length}/${c.items.length} · ${clockText(completion.duration)}`:`${shown.success?"✅":"❌"} ${shown.success?shown.guesses.length:"X"}/${c.attempts}`,
       c.kind==="quiz"?m.shareQuiz:m.shareFootball,
-    ]} revealContent={c.kind==="football"&&shown.answer&&<div className="football-reveal"><Goal size={27}/><strong>{shown.answer}</strong>{!!shown.sources?.length&&<details><summary>{m.source}</summary><ul>{shown.sources.map((source,i)=><li key={source}><a href={source} target="_blank" rel="noopener noreferrer">{m.source} {i+1} · {new URL(source).hostname}</a></li>)}</ul></details>}</div>}/>}
+    ]} revealContent={flags?<SouthAmericaFlagReview locale={locale}/>:c.kind==="football"&&shown.answer&&<div className="football-reveal"><Goal size={27}/><strong>{shown.answer}</strong>{!!shown.sources?.length&&<details><summary>{m.source}</summary><ul>{shown.sources.map((source,i)=><li key={source}><a href={source} target="_blank" rel="noopener noreferrer">{m.source} {i+1} · {new URL(source).hostname}</a></li>)}</ul></details>}</div>}/>}
   </div>;
 }

@@ -105,6 +105,8 @@ it.each([
   { topic: "capitals-south-america", total: 12 },
   { topic: "world-cup-top-scorers", total: 17 },
   { topic: "europa-league-winners", total: 31 },
+  { topic: "copa-america-winners", total: 48 },
+  { topic: "flags-south-america", total: 12 },
   { topic: "ligue-1-champions", total: 19 },
   { topic: "ballon-dor-winners", total: 15 },
   { topic: "euro-winners", total: 10 },

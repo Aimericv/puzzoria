@@ -124,7 +124,7 @@ describe("SEO canonicalization and international versions", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
     const entries = sitemap();
-    for (const id of ["ballon-dor-winners", "euro-winners", "capitals-africa", "ligue-1-champions", "premier-league-clubs-2026-27", "capitals-south-america", "world-cup-top-scorers", "europa-league-winners"]) {
+    for (const id of ["ballon-dor-winners", "euro-winners", "capitals-africa", "ligue-1-champions", "premier-league-clubs-2026-27", "capitals-south-america", "world-cup-top-scorers", "europa-league-winners", "copa-america-winners", "flags-south-america"]) {
       const topic = quizTopic(id)!;
       const urls = Object.fromEntries(locales.map(locale => [locale, siteOrigin + quizTopicPath(locale, topic)]));
       for (const url of Object.values(urls)) {

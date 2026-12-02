@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "copa-america-winners",
+    slug: languages("copa-america-winners-by-year-quiz", "quiz-vainqueurs-copa-america", "quiz-campeones-copa-america", "copa-america-sieger-quiz"),
+    title: languages("Copa América winners by year: 48-edition quiz", "Quiz Copa América : les 48 vainqueurs par édition", "Quiz Copa América: campeones de las 48 ediciones", "Copa América: Sieger aller 48 Ausgaben im Quiz"),
+    description: languages(
+      "Name the champion of each men’s Copa América from 1916 to 2024. The year and host are your clues. The two tournaments held in 1959 each get their own question.",
+      "Retrouve le champion de chaque Copa América masculine de 1916 à 2024. Aide-toi de l’année et du pays hôte. Les deux tournois de 1959 ont chacun leur ligne.",
+      "Adivina el campeón de cada Copa América masculina entre 1916 y 2024. Usa el año y la sede como pistas. En 1959 se disputaron dos torneos distintos.",
+      "Errate den Sieger jeder Copa América der Männer von 1916 bis 2024 anhand von Jahr und Gastgeber. Die beiden Turniere von 1959 sind getrennte Fragen.",
+    ),
+    scope: languages(
+      "All 48 men’s editions counted by CONMEBOL, including the South American Championship before 1975. Each edition counts for one point.",
+      "Les 48 éditions masculines reconnues par la CONMEBOL, dont le Championnat sud-américain avant 1975. Chaque édition vaut un point.",
+      "Las 48 ediciones masculinas reconocidas por la CONMEBOL, incluido el Campeonato Sudamericano anterior a 1975. Cada edición vale un punto.",
+      "Alle 48 von der CONMEBOL anerkannten Ausgaben der Männer, einschließlich der Südamerikameisterschaft vor 1975. Jede Ausgabe zählt einen Punkt.",
+    ),
+    emoji: "🏆", count: 48, seconds: 480, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
+  {
+    id: "flags-south-america",
+    slug: languages("south-american-flags-quiz", "quiz-drapeaux-amerique-du-sud", "quiz-banderas-america-del-sur", "flaggen-suedamerikas-quiz"),
+    title: languages("South American flags quiz: all 12 countries", "Quiz des 12 drapeaux d’Amérique du Sud", "Quiz de las 12 banderas de América del Sur", "Flaggen Südamerikas: Quiz zu allen 12 Ländern"),
+    description: languages(
+      "Identify the flags of all 12 South American countries in 90 seconds. Then compare similar designs and learn which details set them apart.",
+      "Reconnais les drapeaux des 12 pays d’Amérique du Sud en 90 secondes. La correction explique les détails qui distinguent les drapeaux proches.",
+      "Identifica las banderas de los 12 países de América del Sur en 90 segundos. Al terminar, compara las parecidas y aprende a distinguirlas.",
+      "Erkenne die Flaggen aller 12 Länder Südamerikas in 90 Sekunden. Die Auflösung erklärt, woran du ähnliche Flaggen unterscheiden kannst.",
+    ),
+    scope: languages(
+      "One flag for each of the 12 sovereign states in South America. The flags change order each time you play.",
+      "Un drapeau par État souverain d’Amérique du Sud. Les drapeaux changent d’ordre à chaque partie.",
+      "Una bandera por cada Estado soberano de América del Sur. El orden de las banderas cambia en cada partida.",
+      "Eine Flagge pro souveränem Staat in Südamerika. In jeder Runde erscheinen die Flaggen in neuer Reihenfolge.",
+    ),
+    emoji: "🚩", count: 12, seconds: 90, category: geography,
+  },
+  {
     id: "world-cup-top-scorers",
     slug: languages("world-cup-top-scorers-quiz", "quiz-meilleurs-buteurs-coupe-du-monde", "quiz-maximos-goleadores-mundial", "wm-rekordtorschuetzen-quiz"),
     title: languages("World Cup top scorers quiz: 17 players", "Quiz Coupe du monde : les 17 meilleurs buteurs", "Quiz del Mundial: los 17 máximos goleadores", "WM-Quiz: Die 17 besten Torschützen"),

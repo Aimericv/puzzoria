@@ -6,6 +6,7 @@ import {locales} from "../src/lib/types";
 import {kt} from "../src/lib/knowledge-i18n";
 import {rt} from "../src/lib/retention-i18n";
 import {measurementCopy} from "../src/lib/measurement-i18n";
+import {editionCopy} from "../src/lib/quiz-edition";
 
 const honours = [
  { topic: quizTopic("ballon-dor-winners")!, answer: "CR7" },
@@ -26,6 +27,8 @@ const olderTopics = [
  { topic: quizTopic("capitals-africa")!, answer: "Sao Tome", clue: / · [\p{L}]$/u },
  { topic: quizTopic("ligue-1-champions")!, answer: "ASSE", clue: /^1956\/57 · 10 / },
 ];
+
+const southAmericanTopics = [quizTopic("copa-america-winners")!, quizTopic("flags-south-america")!];
 
 const homeQuizLabels = {
  en: { section: "New quizzes", catalogue: "See all quizzes" },
@@ -48,7 +51,7 @@ for(const locale of locales){
   await expect(seeAll).toHaveAttribute("href", catalogue);
   const cards = section.locator(".quiz-topic-card");
   await expect(cards).toHaveCount(4);
-  const latest = [...newTopics, ...previousTopics];
+  const latest = [...southAmericanTopics.map(topic => ({topic})), ...newTopics];
   const html = await response!.text();
   for (const [index, {topic}] of latest.entries()) {
    const path = quizTopicPath(locale, topic);
@@ -58,7 +61,7 @@ for(const locale of locales){
   }
   await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
   await expect(cards.first()).toBeInViewport();
-  for (const {topic} of newTopics) {
+  for (const topic of southAmericanTopics) {
    await cards.filter({hasText:topic.title[locale]}).click();
    await expect(page.getByRole("heading", {name:topic.title[locale], exact:true, level:1})).toBeVisible();
    await expect(quizMenu).toHaveAttribute("aria-current", "location");
@@ -77,7 +80,7 @@ for(const locale of locales){
   const context=await browser.newContext({baseURL,javaScriptEnabled:false});const page=await context.newPage();
   try{
    await page.goto(`/${locale}/quiz`);await expect(page.locator('.quiz-topic-card')).toHaveCount(quizTopics.length);
-   for(const topic of [...expandedQuizTopics, ...[...honours, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
+   for(const topic of [...expandedQuizTopics, ...southAmericanTopics, ...[...honours, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
     const response=await page.goto(quizTopicPath(locale,topic));expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(topic.title[locale]);await expect(page).toHaveTitle(new RegExp('Puzzoria'));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',topic.description[locale]);
@@ -106,6 +109,75 @@ for(const locale of locales){
   await result.getByRole('button',{name:rt(locale).playAgain,exact:true}).click();await expect(page.locator('[data-game-root]')).not.toHaveAttribute('data-challenge-id',previous!);
   await expect(page).toHaveURL(new RegExp(quizTopicPath(locale,topic)+'$'));await expect(game.locator('.knowledge-start')).toContainText('195');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+ test(`copa-america-winners in ${locale}: distinct 1959 editions, keyboard entry and correction`, async ({page}) => {
+  const topic = southAmericanTopics[0], copy = kt(locale);
+  const theme = quizThemePath(locale, themeForTopic(topic.id)!);
+  await page.goto(theme);
+  await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
+  await page.locator(`.quiz-theme-card[href="${quizTopicPath(locale,topic)}"]`).click();
+  const game = page.locator('[data-knowledge-game="quiz"]');
+  await game.getByRole("button", {name:copy.start, exact:true}).click();
+  const rows = game.locator("[data-quiz-item]");
+  await expect(rows).toHaveCount(48);
+  await expect(rows.first()).toContainText("1916");
+  await expect(rows.last()).toContainText("2024");
+  await game.getByRole("button", {name:editionCopy.next[locale], exact:true}).click();
+  await expect(game.locator("[data-active-edition]")).toContainText("1917");
+  const input = game.getByRole("textbox", {name:new RegExp(copy.answer)});
+  const second1959 = rows.filter({hasText:/1959 · .*cua|1959 · Équa/});
+  await second1959.click();
+  await expect(second1959).toHaveAttribute("aria-pressed", "true");
+  await expect(input).toBeInViewport();
+  await input.fill("Argentina");
+  await input.press("Enter");
+  await expect(game.getByRole("status").filter({hasText:copy.unknown})).toBeVisible();
+  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","0");
+  await input.fill("URU");
+  await input.press("Enter");
+  await expect(second1959).toContainText("Uruguay");
+  await expect(game.locator("[data-active-edition]")).toContainText("1963");
+  await rows.filter({hasText:/1959 · Argent/}).click();
+  await input.fill("ARG");
+  await input.press("Enter");
+  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  page.once("dialog", dialog => dialog.accept());
+  await game.getByRole("button", {name:copy.finish, exact:true}).click();
+  await expect(game.locator('[data-result-metrics="quiz"]')).toContainText("2/48");
+  await expect(rows.last()).toContainText(/Argent/);
+  await expect(rows.last()).not.toContainText(/E47:/);
+ });
+ test(`flags-south-america in ${locale}: local images, named answers and learning review`, async ({page}) => {
+  const topic = southAmericanTopics[1], copy = kt(locale);
+  const theme = quizThemePath(locale, themeForTopic(topic.id)!);
+  await page.goto(theme);
+  await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
+  await page.locator(`.quiz-theme-card[href="${quizTopicPath(locale,topic)}"]`).click();
+  const game = page.locator('[data-knowledge-game="quiz"]');
+  await expect(game.locator(".knowledge-flag-grid img")).toHaveCount(0);
+  await game.getByRole("button", {name:copy.start, exact:true}).click();
+  const images = game.locator(".knowledge-flag-grid img");
+  await expect(images).toHaveCount(12);
+  await expect(images.first()).toBeVisible();
+  const imagesLoaded = () => images.evaluateAll(nodes => nodes.every(node =>
+    node instanceof HTMLImageElement && node.naturalWidth>0 && node.alt.length>12 &&
+    /^\/flags\/south-america\/\d{2}\.svg$/.test(node.getAttribute("src")??""),
+  ));
+  await images.last().scrollIntoViewIfNeeded();
+  await expect.poll(imagesLoaded).toBe(true);
+  const input = game.getByLabel(copy.answer,{exact:true});
+  await expect(input).toBeInViewport();
+  await input.fill("Bresil");
+  await input.press("Enter");
+  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","1");
+  await expect(game.locator("[data-flag-review]")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  page.once("dialog", dialog => dialog.accept());
+  await game.getByRole("button", {name:copy.finish, exact:true}).click();
+  await expect(game.locator('[data-result-metrics="quiz"]')).toContainText("1/12");
+  await expect(game.locator("[data-flag-review] li")).toHaveCount(3);
+  await expect(game.locator("[data-flag-review] li").first()).toContainText(/Venezuela/);
  });
  for (const {topic, answer, clue} of [...newTopics, ...previousTopics, ...olderTopics]) {
   test(`${topic.id} in ${locale}: clues, sticky answer input, progress and correction`, async ({page}) => {
