@@ -86,6 +86,11 @@ const contents: Record<string, Answer[]> = {
   ],
 };
 
+// The v1 grouped rows remain valid for saved runs. In v2 each winning year is a scored slot.
+const ballonDorEditions = contents["ballon-dor-winners"].flatMap(({ prompt, answer, aliases }) =>
+  prompt.en.split(" · ").map(year => row(year, answer, aliases)),
+).sort((a, b) => Number(b.prompt.en) - Number(a.prompt.en));
+
 export type FootballEntry = { id: string; name: string; aliases: string[]; clubs: ClubSpell[]; sources: string[] };
 const spells = (...values: [string, string, boolean?][]): ClubSpell[] => values.map(([club, years, loan]) => ({ club, years, ...(loan ? { loan } : {}) }));
 // Retired players keep this editorial deck stable. Youth/reserve teams are deliberately omitted.
@@ -125,8 +130,13 @@ export function generateKnowledge(game: "quiz" | "football", locale: Locale, dat
     const items = shuffled(mapCountries, random).map((r, i) => ({ id: String(i), prompt: r.name[locale], answer: r.region, aliases: [r.region] }));
     return { ...base, kind: game, topic: topic.id, title: topic.title[locale], seconds: topic.seconds, items, format: "map", mapId: "europe-v1", cohortKey: `quiz:${topic.id}:v1:${locale}` };
   }
-  const items: QuizItem[] = contents[topic.id].map((r,i) => ({ id:String(i), prompt:r.prompt[locale], answer:r.answer[locale], aliases:[...Object.values(r.answer), ...(r.aliases ?? [])] }));
-  return { ...base, kind:game, topic:topic.id, title:topic.title[locale], seconds:topic.seconds, items, cohortKey:`quiz:${topic.id}:v1:${locale}` };
+  const perEdition = topic.id === "ballon-dor-winners";
+  const rows = perEdition ? ballonDorEditions : contents[topic.id];
+  const items: QuizItem[] = rows.map((r,i) => ({ id:String(i), prompt:r.prompt[locale], answer:r.answer[locale], aliases:[...Object.values(r.answer), ...(r.aliases ?? [])] }));
+  return { ...base, kind:game, topic:topic.id, title:topic.title[locale], seconds:topic.seconds, items,
+    cohortKey:`quiz:${topic.id}:${perEdition ? "v2" : "v1"}:${locale}`,
+    ...(perEdition ? { editions: { unawardedYear: "2020" } } : {}),
+  };
 }
 
 export function validateKnowledgeContent() {
@@ -137,17 +147,19 @@ export function validateKnowledgeContent() {
       if (mapCountries.length !== topic.count || new Set(mapCountries.map(r=>r.region)).size !== topic.count || mapCountries.some(r=>!["en","fr","es","de"].every(l=>!!r.name[l as Locale]))) throw Error("Invalid map content");
       continue;
     }
-    const rows = contents[topic.id];
+    const perEdition = topic.id === "ballon-dor-winners";
+    const rows = perEdition ? ballonDorEditions : contents[topic.id];
     if (!rows || rows.length !== topic.count) throw new Error(`Invalid quiz size: ${topic.id}`);
     for (const locale of ["en","fr","es","de"] as const) {
       if (!topic.title[locale] || !topic.description[locale] || rows.some(r => !r.answer[locale] || !r.prompt[locale])) throw new Error(`Missing quiz translation: ${topic.id}/${locale}`);
     }
-    const seen=new Map<string,number>();
+    const seen = new Map<string, string | number>();
     rows.forEach((r,index)=>{
+      const owner = perEdition ? r.answer.en : index;
       for (const alias of [...Object.values(r.answer),...(r.aliases??[])]) {
         const key=normalizeAnswer(alias), prior=seen.get(key);
-        if (!key || prior!==undefined && prior!==index) throw new Error(`Ambiguous quiz answer: ${topic.id}`);
-        seen.set(key,index);
+        if (!key || prior!==undefined && prior!==owner) throw new Error(`Ambiguous quiz answer: ${topic.id}`);
+        seen.set(key,owner);
       }
     });
   }

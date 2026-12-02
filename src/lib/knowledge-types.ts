@@ -2,7 +2,7 @@ import type { ChallengeContext, Locale } from "./types";
 
 type Base = ChallengeContext & { id: string; date: string; locale: Locale; cohortKey: string };
 export type QuizItem = { id: string; prompt: string; answer: string; aliases: string[] };
-export type QuizChallenge = Base & { kind: "quiz"; topic: string; title: string; seconds: number; items: QuizItem[]; format?: "map"; mapId?: "europe-v1" };
+export type QuizChallenge = Base & { kind: "quiz"; topic: string; title: string; seconds: number; items: QuizItem[]; format?: "map"; mapId?: "europe-v1"; editions?: { unawardedYear: string } };
 export type ClubSpell = { club: string; years: string; loan?: boolean };
 export type FootballChallenge = Base & { kind: "football"; clubs: ClubSpell[]; answer: string; aliases: string[]; attempts: number; sources: string[] };
 export type KnowledgeChallenge = QuizChallenge | FootballChallenge;

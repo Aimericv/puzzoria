@@ -1,4 +1,4 @@
-import { initialKnowledge, normalizeAnswer, type KnowledgeChallenge, type KnowledgeState } from "./knowledge-types";
+import { initialKnowledge, normalizeAnswer, type KnowledgeChallenge, type KnowledgeState, type QuizItem } from "./knowledge-types";
 import { replayMapQuiz } from "./map-play";
 
 // Pure replay. The server additionally enforces sequence, ownership and quiz deadlines.
@@ -6,10 +6,23 @@ export function replayKnowledge(c: KnowledgeChallenge, input: unknown): Knowledg
   if (c.kind === "quiz" && c.format === "map") return replayMapQuiz(c, input);
   if (!Array.isArray(input) || input.length > (c.kind === "football" ? 7 : 501)) throw new Error("invalid");
   const s = initialKnowledge();
-  // Build the same first-match lookup once per authoritative replay. A 195-country
-  // quiz must not repeatedly normalise every answer for every accepted action.
-  const byAnswer=new Map<string,{id:string;answer:string}>(),foundIds=new Set<string>();
-  if(c.kind==="quiz")for(const item of c.items)for(const value of [item.answer,...item.aliases]){const key=normalizeAnswer(value);if(!byAnswer.has(key))byAnswer.set(key,item);}
+  // Match aliases once per replay, preserving first-match behaviour for saved quizzes.
+  const byAnswer = new Map<string, QuizItem>();
+  const editionsByWinner = new Map<string, QuizItem[]>();
+  const foundIds = new Set<string>();
+  if (c.kind === "quiz") {
+    for (const item of c.items) {
+      for (const value of [item.answer, ...item.aliases]) {
+        const key = normalizeAnswer(value);
+        if (!byAnswer.has(key)) byAnswer.set(key, item);
+      }
+      if (c.editions) {
+        const editions = editionsByWinner.get(item.answer);
+        if (editions) editions.push(item);
+        else editionsByWinner.set(item.answer, [item]);
+      }
+    }
+  }
   for (const a of input) {
     if (s.completed || !a || typeof a !== "object") throw new Error("invalid");
     if (a.kind === "finish") {
@@ -21,8 +34,14 @@ export function replayKnowledge(c: KnowledgeChallenge, input: unknown): Knowledg
       s.actions.push({ kind: "answer", value });
       if (c.kind === "quiz") {
         const item = byAnswer.get(normalized);
-        s.feedback = !item ? "unknown" : foundIds.has(item.id) ? "duplicate" : "correct";
-        if (item && s.feedback === "correct") {s.found.push({ id: item.id, answer: item.answer });foundIds.add(item.id);}
+        const matches = item ? editionsByWinner.get(item.answer) ?? [item] : [];
+        s.feedback = item ? "duplicate" : "unknown";
+        for (const { id, answer } of matches) {
+          if (foundIds.has(id)) continue;
+          s.found.push({ id, answer });
+          foundIds.add(id);
+          s.feedback = "correct";
+        }
         s.success = s.found.length === c.items.length;
         s.completed = s.success;
         s.score = Math.round(s.found.length * 1000 / c.items.length);

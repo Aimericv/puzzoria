@@ -8,8 +8,8 @@ import {rt} from "../src/lib/retention-i18n";
 import {measurementCopy} from "../src/lib/measurement-i18n";
 
 const honours = [
- { topic: quizTopic("ballon-dor-winners")!, answer: "CR7" },
- { topic: quizTopic("euro-winners")!, answer: "URSS" },
+ { topic: quizTopic("ballon-dor-winners")!, answer: "CR7", found: 5 },
+ { topic: quizTopic("euro-winners")!, answer: "URSS", found: 1 },
 ];
 
 const newTopics = [
@@ -129,20 +129,29 @@ for(const locale of locales){
   const theme = themeForTopic("ballon-dor-winners")!;
   await page.goto(quizThemePath(locale, theme));
   await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
-  for (const {topic, answer} of honours) {
+  for (const {topic, answer, found} of honours) {
    const path = quizTopicPath(locale, topic);
    await page.locator(`.quiz-theme-card[href="${path}"]`).click();
    await expect(page).toHaveURL(new URL(path, page.url()).href);
    const game = page.locator('[data-knowledge-game="quiz"]');
    await game.getByRole("button", {name:copy.start, exact:true}).click();
    await expect(game.locator("[data-quiz-item]")).toHaveCount(topic.count);
+   if (topic.id === "ballon-dor-winners") {
+    await expect(game.locator(".edition-answers .knowledge-clue")).toHaveText(Array.from({length:27}, (_,i) => String(2026-i)));
+    await expect(game.locator("[data-quiz-unawarded]")).toContainText("2020");
+   }
    await game.getByLabel(copy.answer, {exact:true}).fill(answer);
    await game.getByRole("button", {name:copy.submit, exact:true}).click();
-   await expect(game.locator("[data-quiz-item].found")).toHaveCount(1);
+   await expect(game.locator("[data-quiz-item].found")).toHaveCount(found);
+   if (topic.id === "ballon-dor-winners") {
+    await expect(game.locator("[data-quiz-item].found .knowledge-clue")).toHaveText(["2017", "2016", "2014", "2013", "2008"]);
+    await page.reload();
+    await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "5");
+   }
    page.once("dialog", dialog => dialog.accept());
    await game.getByRole("button", {name:copy.finish, exact:true}).click();
-   await expect(game.locator('[data-result-metrics="quiz"]')).toContainText(`1/${topic.count}`);
-   await expect(game.locator("[data-quiz-item].missed")).toHaveCount(topic.count - 1);
+   await expect(game.locator('[data-result-metrics="quiz"]')).toContainText(`${found}/${topic.count}`);
+   await expect(game.locator("[data-quiz-item].missed")).toHaveCount(topic.count - found);
    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
    await page.goto(quizThemePath(locale, theme));
   }

@@ -38,25 +38,68 @@ it("adds sixteen complete four-language playable topics without exposing answers
   const html=renderToStaticMarkup(QuizTopics({locale}));for(const path of paths)expect(html).toContain(`href="${path}"`);
  }
 });
-it("keeps the football honours decks playable, localized and free from ambiguous answers", () => {
- const ballotYears = Array.from({ length: 27 }, (_, i) => String(2000 + i)).filter(year => year !== "2020");
+it("orders the Ballon d’Or by edition and credits every title once in all four languages", () => {
+ const ballotYears = Array.from({ length: 27 }, (_, i) => String(2026 - i)).filter(year => year !== "2020");
+ const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
  for (const locale of locales) {
   const ballot = generateKnowledge("quiz", locale, date, "seed", "ballon-dor-winners") as QuizChallenge;
+  validateChallenge(ballot);
+  expect(ballot.items.map(item => item.prompt)).toEqual(ballotYears);
+  expect(ballot.editions).toEqual({unawardedYear:"2020"});
+  expect(ballot.cohortKey).toBe(`quiz:ballon-dor-winners:v2:${locale}`);
+  expect(JSON.stringify(publicChallenge(ballot))).not.toMatch(/"(?:answer|aliases)"/);
+  expect(replayKnowledge(ballot, answers(["Ronaldo"])).found).toEqual([{id:ballot.items.find(item => item.prompt === "2002")!.id, answer:"Ronaldo Nazário"}]);
+  const cristiano = replayKnowledge(ballot, answers(["CR7"]));
+  expect(cristiano).toMatchObject({sequence:1, feedback:"correct", score:192, completed:false});
+  expect(ballot.items.filter(item => cristiano.found.some(found => found.id === item.id)).map(item => item.prompt)).toEqual(["2017", "2016", "2014", "2013", "2008"]);
+  const repeated = replayKnowledge(ballot, answers(["CR7", "Cristiano Ronaldo"]));
+  expect(repeated).toMatchObject({sequence:2, feedback:"duplicate", score:192, found:cristiano.found});
+  expect(replayKnowledge(ballot, answers(["Messi"])).found).toHaveLength(8);
+  expect(replayKnowledge(ballot, answers(["2020", "Lewandowski"])).found).toHaveLength(0);
+  const uniqueWinners = [...new Set(ballot.items.map(item => item.answer))];
+  const perfect = replayKnowledge(ballot, answers(uniqueWinners));
+  expect(perfect).toMatchObject({completed:true, success:true, score:1000, sequence:15});
+  expect(perfect.found).toHaveLength(26);
+ }
+});
+it("replays the grouped Ballon d’Or snapshot with its original scoring", () => {
+ const current = generateKnowledge("quiz", "fr", date, "seed", "ballon-dor-winners") as QuizChallenge;
+ const { editions, ...base } = current;
+ expect(editions).toBeDefined();
+ const legacy: QuizChallenge = {
+  ...base, cohortKey:"quiz:ballon-dor-winners:v1:fr",
+  items: [...new Map(current.items.map(item => [item.answer, item])).values()],
+ };
+ validateChallenge(legacy);
+ const first = replayKnowledge(legacy, [{kind:"answer", value:"CR7"}]);
+ expect(first.found).toHaveLength(1);
+ expect(first.score).toBe(67);
+ expect(replayKnowledge(legacy, legacy.items.map(item => ({kind:"answer", value:item.answer})))).toMatchObject({completed:true, success:true, score:1000});
+});
+it("keeps the Euro deck playable, localized and free from ambiguous answers", () => {
+ for (const locale of locales) {
   const euro = generateKnowledge("quiz", locale, date, "seed", "euro-winners") as QuizChallenge;
-  expect(ballot.items.flatMap(item => item.prompt.split(" · ")).sort()).toEqual(ballotYears);
-  expect(ballot.items).toHaveLength(15);
   expect(euro.items.map(item => item.prompt.slice(0, 4))).toEqual(["1960", "1964", "1968", "1972", "1976", "1984", "1988", "1992", "2004", "2016"]);
-  const ronaldo = replayKnowledge(ballot, [{kind:"answer", value:"Ronaldo"}, {kind:"answer", value:"CR7"}, {kind:"answer", value:"Nedved"}]);
-  expect(ronaldo.found.map(item => item.answer)).toEqual(["Ronaldo Nazário", "Cristiano Ronaldo", "Pavel Nedvěd"]);
   const historicalTeams = replayKnowledge(euro, ["Russia", "Czechia", "URSS", "West Germany", "Tschechoslowakei"].map(value => ({kind:"answer", value})));
   expect(historicalTeams.found).toHaveLength(3);
-  for (const quiz of [ballot, euro]) {
-   validateChallenge(quiz);
-   expect(quiz.cohortKey).toBe(`quiz:${quiz.topic}:v1:${locale}`);
-   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
-   expect(replayKnowledge(quiz, quiz.items.map(item => ({kind:"answer", value:item.answer})))).toMatchObject({completed:true, success:true, score:1000});
-  }
+  validateChallenge(euro);
+  expect(euro.cohortKey).toBe(`quiz:euro-winners:v1:${locale}`);
+  expect(JSON.stringify(publicChallenge(euro))).not.toMatch(/"(?:answer|aliases)"/);
+  expect(replayKnowledge(euro, euro.items.map(item => ({kind:"answer", value:item.answer})))).toMatchObject({completed:true, success:true, score:1000});
  }
+});
+it("saves all editions from one authorized action and keeps them after a resume", async () => {
+ const owner = who();
+ const quiz = await createRun({game:"quiz", locale:"fr", mode:"practice", category:"ballon-dor-winners"}, owner);
+ beginRun(quiz.runId, owner);
+ vi.setSystemTime(now.getTime() + 2000);
+ const result = submitRun(quiz.runId, owner, {sequence:0, step:{kind:"answer", value:"CR7"}});
+ expect(result.state).toMatchObject({sequence:1, feedback:"correct", score:192});
+ expect(getRun(quiz.runId, owner).progress).toMatchObject({sequence:1, found:result.state.found});
+ expect(result.state.found).toHaveLength(5);
+ vi.setSystemTime(now.getTime() + 9000);
+ const final = submitRun(quiz.runId, owner, {sequence:1, step:{kind:"finish"}});
+ expect(final.completion).toMatchObject({success:false, score:192, answersFound:5, answersTotal:26, knowledgeSet:"quiz:ballon-dor-winners:v2:fr"});
 });
 it("accepts African capital variants in all locales while respecting the requested function", () => {
  const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));

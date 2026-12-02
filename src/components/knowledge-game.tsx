@@ -91,8 +91,12 @@ export function KnowledgeGame({challenge:c,locale}:{challenge:PublicKnowledge;lo
   const shown=preview?.knowledgeState??state, completion=preview?.completion??session.session.completion, started=!!startedAt||!!preview;
   const disabled=busy||!loaded||!draft.ready||!session.ready||shown.completed||!started||seconds===0;
   const title=c.kind==="quiz"?c.title:m.footballName;
-  const numbered=c.kind==="quiz"&&!map&&c.items.every(item=>/^\d+$/.test(item.prompt));
+  const editions = c.kind === "quiz" ? c.editions : undefined;
+  const numbered=c.kind==="quiz"&&!map&&!editions&&c.items.every(item=>/^\d+$/.test(item.prompt));
   const longAnswers=c.kind==="quiz"&&c.items.length>16;
+  const rows = c.kind !== "quiz" ? [] : editions
+    ? [...c.items, { id: "unawarded", prompt: editions.unawardedYear }].sort((a, b) => Number(b.prompt) - Number(a.prompt))
+    : c.items;
   return <div ref={mapRoot} tabIndex={map?-1:undefined} className={`knowledge-game knowledge-${c.kind}${map?` knowledge-map${started&&!shown.completed?' knowledge-map-active':''}`:c.kind==="quiz"?" knowledge-text-quiz":""}`} data-knowledge-game={c.kind}>
     {c.kind==="football"&&<FootballMode challenge={c} locale={locale} serverOffset={serverOffset}/>}
     <header className="knowledge-heading"><span className="knowledge-mark" aria-hidden="true">{c.kind==="quiz"?<Timer size={27}/>:<Goal size={27}/>}</span><div><small>{c.kind==="quiz"?m.theme:m.footballCategory}</small><h2>{title}</h2></div></header>
@@ -106,7 +110,8 @@ export function KnowledgeGame({challenge:c,locale}:{challenge:PublicKnowledge;lo
         <label htmlFor={`knowledge-answer-${c.id}`}>{c.kind==="quiz"?m.answer:m.player}</label><div><input id={`knowledge-answer-${c.id}`} ref={inputRef} value={input} onChange={e=>setInput(e.target.value)} maxLength={100} autoComplete="off" autoCapitalize="words" spellCheck={false} readOnly={busy} disabled={!started} enterKeyHint="go"/><button className="primary-button" disabled={disabled||!input.trim()}><Send size={17}/>{m.submit}</button></div>
         <p className={`knowledge-feedback ${shown.feedback??""}`} role="status">{shown.feedback?m[shown.feedback]:"\u00a0"}</p>
       </form>}
-      {c.kind==="quiz"?!map&&<div className={`knowledge-answer-grid${numbered?" numbered-answers":""}${longAnswers?" long-answer-list":""}`} aria-label={m.solution} role={longAnswers?"region":undefined} tabIndex={longAnswers?0:undefined}>{c.items.map(item=>{
+      {c.kind==="quiz"?!map&&<div className={`knowledge-answer-grid${numbered?" numbered-answers":""}${editions?" edition-answers":""}${longAnswers?" long-answer-list":""}`} aria-label={m.solution} role={longAnswers?"region":undefined} tabIndex={longAnswers?0:undefined}>{rows.map(item=>{
+        if (editions && item.id === "unawarded") return <div key={item.id} className="knowledge-answer-row unawarded" data-quiz-unawarded><span className="knowledge-clue">{item.prompt}</span><span>{unawardedCopy[locale]}</span></div>;
         const found=shown.found.find(a=>a.id===item.id),answer=found?.answer??shown.reveal?.find(a=>a.id===item.id)?.answer;
         const flag=c.topic==="flags"?[...item.prompt].map(v=>String.fromCharCode(v.codePointAt(0)!-0x1f1e6+97)).join(""):null;
         return <div key={item.id} className={`knowledge-answer-row${found?" found":shown.completed?" missed":""}`} data-quiz-item={item.id}><span className="knowledge-clue">{flag?<Image src={`/flags/${flag}.svg`} width={44} height={30} alt={`${m.quizCategory} ${Number(item.id)+1}`} unoptimized/>:item.prompt}</span><span>{answer??"—"}</span>{found&&<Check size={15} aria-hidden="true"/>}</div>;
@@ -129,3 +134,10 @@ export function KnowledgeGame({challenge:c,locale}:{challenge:PublicKnowledge;lo
     ]} revealContent={c.kind==="football"&&shown.answer&&<div className="football-reveal"><Goal size={27}/><strong>{shown.answer}</strong>{!!shown.sources?.length&&<details><summary>{m.source}</summary><ul>{shown.sources.map((source,i)=><li key={source}><a href={source} target="_blank" rel="noopener noreferrer">{m.source} {i+1} · {new URL(source).hostname}</a></li>)}</ul></details>}</div>}/>}
   </div>;
 }
+
+const unawardedCopy = {
+  en: "Award not given",
+  fr: "Trophée non attribué",
+  es: "Premio no otorgado",
+  de: "Preis nicht vergeben",
+};

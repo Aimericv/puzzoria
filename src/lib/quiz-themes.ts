@@ -30,10 +30,10 @@ export const quizThemes = [
       {
         title: l("Trophies and winners", "Trophées et palmarès", "Trofeos y campeones", "Titel und Sieger"),
         text: l(
-          "Recall European Cup clubs, World Cup and Euro national teams, or individual Ballon d’Or winners. Each champion fills one answer even if they won several times.",
-          "Retrouve les clubs vainqueurs de la C1, les sélections championnes du monde ou d’Europe et les lauréats du Ballon d’Or. Chaque champion compte une seule fois, même avec plusieurs titres.",
-          "Recuerda los clubes campeones de Europa, las selecciones ganadoras del Mundial o la Eurocopa y los ganadores del Balón de Oro. Cada campeón cuenta una vez aunque tenga varios títulos.",
-          "Erinnere dich an die Siegervereine im Europapokal, die Welt- und Europameister oder die Gewinner des Ballon d’Or. Jeder Sieger zählt einmal, auch bei mehreren Titeln.",
+          "Recall European Cup clubs, World Cup and Euro national teams, or Ballon d’Or winners. In the Ballon d’Or quiz, one name fills every year that player won.",
+          "Retrouve les clubs vainqueurs de la C1, les sélections championnes du monde ou d’Europe et les lauréats du Ballon d’Or. Pour le Ballon d’Or, un nom remplit toutes les années remportées par ce joueur.",
+          "Recuerda los clubes campeones de Europa, las selecciones ganadoras del Mundial o la Eurocopa y los ganadores del Balón de Oro. En el Balón de Oro, un nombre rellena todos los años que ganó ese jugador.",
+          "Erinnere dich an die Siegervereine im Europapokal, die Welt- und Europameister oder die Gewinner des Ballon d’Or. Beim Ballon d’Or deckt ein Name alle Siegerjahre des Spielers auf.",
         ),
         topics: ["world-cup", "euro-winners", "champions-league-winners", "ballon-dor-winners", "ligue-1-champions"],
       },
