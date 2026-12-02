@@ -13,11 +13,16 @@ const honours = [
 ];
 
 const newTopics = [
+ { topic: quizTopic("world-cup-top-scorers")!, answer: "Mbappe", clue: / · 22 · 2018$/ },
+ { topic: quizTopic("europa-league-winners")!, answer: "Spurs", clue: /^1972 · 3$/ },
+];
+
+const previousTopics = [
  { topic: quizTopic("premier-league-clubs-2026-27")!, answer: "Man Utd", clue: / · Old Trafford$/ },
  { topic: quizTopic("capitals-south-america")!, answer: "Sucre", clue: /[Bb]olivi/ },
 ];
 
-const previousTopics = [
+const olderTopics = [
  { topic: quizTopic("capitals-africa")!, answer: "Sao Tome", clue: / · [\p{L}]$/u },
  { topic: quizTopic("ligue-1-champions")!, answer: "ASSE", clue: /^1956\/57 · 10 / },
 ];
@@ -72,7 +77,7 @@ for(const locale of locales){
   const context=await browser.newContext({baseURL,javaScriptEnabled:false});const page=await context.newPage();
   try{
    await page.goto(`/${locale}/quiz`);await expect(page.locator('.quiz-topic-card')).toHaveCount(quizTopics.length);
-   for(const topic of [...expandedQuizTopics, ...[...honours, ...newTopics, ...previousTopics].map(entry => entry.topic)]){
+   for(const topic of [...expandedQuizTopics, ...[...honours, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
     const response=await page.goto(quizTopicPath(locale,topic));expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(topic.title[locale]);await expect(page).toHaveTitle(new RegExp('Puzzoria'));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',topic.description[locale]);
@@ -102,7 +107,7 @@ for(const locale of locales){
   await expect(page).toHaveURL(new RegExp(quizTopicPath(locale,topic)+'$'));await expect(game.locator('.knowledge-start')).toContainText('195');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
- for (const {topic, answer, clue} of [...newTopics, ...previousTopics]) {
+ for (const {topic, answer, clue} of [...newTopics, ...previousTopics, ...olderTopics]) {
   test(`${topic.id} in ${locale}: clues, sticky answer input, progress and correction`, async ({page}) => {
    const copy = kt(locale);
    const themePath = quizThemePath(locale, themeForTopic(topic.id)!);
