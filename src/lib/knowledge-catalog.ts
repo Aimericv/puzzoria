@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "world-cup-top-scorers",
+    slug: languages("world-cup-top-scorers-quiz", "quiz-meilleurs-buteurs-coupe-du-monde", "quiz-maximos-goleadores-mundial", "wm-rekordtorschuetzen-quiz"),
+    title: languages("World Cup top scorers quiz: 17 players", "Quiz Coupe du monde : les 17 meilleurs buteurs", "Quiz del Mundial: los 17 máximos goleadores", "WM-Quiz: Die 17 besten Torschützen"),
+    description: languages(
+      "Name the 17 players who scored 10 or more goals in the men's FIFA World Cup through 2026. Use their national team, goal tally and first scoring edition.",
+      "Retrouve les 17 joueurs à 10 buts ou plus en Coupe du monde masculine jusqu’en 2026. Indices : sélection, total et année du premier but.",
+      "Adivina los 17 jugadores con 10 o más goles en el Mundial masculino hasta 2026. Pistas: selección, goles y edición de su primer gol.",
+      "Errate die 17 Spieler mit mindestens zehn Toren bei der Männer-WM bis 2026. Hinweise: Nationalteam, Torzahl und Jahr des ersten WM-Tors.",
+    ),
+    scope: languages(
+      "Men’s World Cup final tournaments from 1930 to 2026. The clue gives the national team at the player’s first World Cup goal, their career total at the finals and the year of that first goal.",
+      "Phases finales de la Coupe du monde masculine de 1930 à 2026. Chaque indice donne la sélection au premier but, le total en phase finale et l’année du premier but.",
+      "Fases finales del Mundial masculino de 1930 a 2026. Cada pista indica la selección en el primer gol, el total de goles en fases finales y el año de ese primer gol.",
+      "Endrunden der Männer-WM von 1930 bis 2026. Jeder Hinweis nennt das Nationalteam beim ersten Tor, die Gesamtzahl der Endrundentore und das Jahr des ersten WM-Tors.",
+    ),
+    emoji: "⚽", count: 17, seconds: 180, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
+  {
+    id: "europa-league-winners",
+    slug: languages("europa-league-winners-quiz", "quiz-vainqueurs-europa-league", "quiz-campeones-europa-league", "europa-league-sieger-quiz"),
+    title: languages("Europa League winners quiz: all 31 clubs", "Quiz Ligue Europa : les 31 clubs vainqueurs", "Quiz Europa League: los 31 clubes campeones", "Europa-League-Quiz: Alle 31 Siegervereine"),
+    description: languages(
+      "Name the 31 clubs that won the Europa League or the UEFA Cup through 2026. You have four minutes, with first title year and trophy count as clues.",
+      "Retrouve les 31 clubs vainqueurs de la Ligue Europa ou de la Coupe UEFA jusqu’en 2026. Année du premier sacre et nombre de titres en indices.",
+      "Encuentra los 31 clubes campeones de la Europa League o Copa de la UEFA hasta 2026. Ayúdate del año del primer título y del total de trofeos.",
+      "Errate alle 31 Sieger des UEFA-Pokals und der Europa League bis 2026. Du hast vier Minuten. Erstes Titeljahr und Anzahl der Titel helfen dir.",
+    ),
+    scope: languages(
+      "UEFA Cup and UEFA Europa League finals played from 1972 to 2026. Each club appears once, with the year of its first win and its total titles.",
+      "Finales de la Coupe UEFA et de la Ligue Europa jouées de 1972 à 2026. Un club par ligne, avec l’année de son premier sacre et son nombre de titres.",
+      "Finales de la Copa de la UEFA y la Europa League disputadas de 1972 a 2026. Un club por fila, con el año del primer título y el total de trofeos.",
+      "Endspiele im UEFA-Pokal und in der Europa League von 1972 bis 2026. Jeder Verein steht einmal in der Liste, mit erstem Titeljahr und Anzahl der Titel.",
+    ),
+    emoji: "🏆", count: 31, seconds: 240, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
+  {
     id: "premier-league-clubs-2026-27",
     slug: languages("premier-league-clubs-2026-27-quiz", "quiz-clubs-premier-league-2026-2027", "quiz-clubes-premier-league-2026-2027", "premier-league-vereine-2026-27-quiz"),
     title: languages("Premier League 2026/27 quiz: all 20 clubs", "Quiz Premier League 2026–2027 : les 20 clubs", "Quiz Premier League 2026-2027: los 20 clubes", "Premier League 2026/27: Quiz zu allen 20 Vereinen"),

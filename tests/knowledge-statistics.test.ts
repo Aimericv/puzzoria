@@ -103,6 +103,8 @@ it.each([
   { topic: "capitals-africa", total: 54 },
   { topic: "premier-league-clubs-2026-27", total: 20 },
   { topic: "capitals-south-america", total: 12 },
+  { topic: "world-cup-top-scorers", total: 17 },
+  { topic: "europa-league-winners", total: 31 },
   { topic: "ligue-1-champions", total: 19 },
   { topic: "ballon-dor-winners", total: 15 },
   { topic: "euro-winners", total: 10 },

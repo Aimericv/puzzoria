@@ -31,6 +31,8 @@ it("prioritises semantic neighbours without self-links, duplicate targets or mis
   expect(relatedQuizTopics("eu-members").slice(0,2).map(t=>t.id)).toEqual(["countries-europe","europe-capitals"]);
   expect(relatedQuizTopics("us-state-capitals")[0].id).toBe("us-states");
   expect(relatedQuizTopics("world-cup")[0].id).toBe("football-national-teams");
+  expect(relatedQuizTopics("world-cup").map(t=>t.id)).toContain("world-cup-top-scorers");
+  expect(relatedQuizTopics("champions-league-winners").map(t=>t.id)).toContain("europa-league-winners");
   for(const topic of quizTopics){const ids=relatedQuizTopics(topic.id).map(t=>t.id);expect(ids).toHaveLength(4);expect(new Set(ids).size).toBe(4);expect(ids).not.toContain(topic.id);}
 });
 it("gives themed collection pages reciprocal metadata and a structured list matching their actual topics",()=>{
@@ -47,7 +49,7 @@ it("gives themed collection pages reciprocal metadata and a structured list matc
   }
 });
 it("supplies original topic-specific methods, boundaries and primary references in every language",()=>{
-  expect(Object.keys(quizEditorial)).toHaveLength(18);
+  expect(Object.keys(quizEditorial)).toHaveLength(20);
   for(const [id,guide] of Object.entries(quizEditorial)){
     expect(quizTopics.some(t=>t.id===id)).toBe(true);expect(guide.sources.length).toBeGreaterThan(0);
     for(const source of guide.sources)expect(new URL(source.url).protocol).toBe("https:");

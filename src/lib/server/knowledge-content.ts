@@ -5,6 +5,7 @@ import mapCountries from "./data/europe-map.v1.json" with { type: "json" };
 import { africaCapitals } from "./data/africa-capitals.v1";
 import { ligue1Champions } from "./data/ligue-1-champions.v1";
 import { premierLeagueClubs, southAmericanCapitals } from "./data/premier-league-south-america.v1";
+import { europaLeagueWinners, worldCupTopScorers } from "./data/football-honours-2026.v1";
 import { seededRandom, shuffled } from "../random";
 import type { ClubSpell, KnowledgeChallenge, QuizItem } from "../knowledge-types";
 import { normalizeAnswer } from "../knowledge-types";
@@ -17,6 +18,8 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "world-cup-top-scorers": worldCupTopScorers,
+  "europa-league-winners": europaLeagueWinners,
   "premier-league-clubs-2026-27": premierLeagueClubs,
   "capitals-south-america": southAmericanCapitals,
   "capitals-africa": africaCapitals,

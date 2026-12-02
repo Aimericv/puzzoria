@@ -5,6 +5,42 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "world-cup-top-scorers": {
+    method: l(
+      "Start with the names from recent tournaments, then use the first scoring edition to separate players from the same national team. If you remember a surname shared by two scorers, enter their full names.",
+      "Commence par les éditions récentes, puis utilise l’année du premier but pour départager les joueurs d’une même sélection. Pour les deux buteurs qui portent le même nom de famille, saisis leur nom complet.",
+      "Empieza por las ediciones recientes y usa el año del primer gol para separar a los jugadores de una misma selección. Si dos goleadores comparten apellido, escribe su nombre completo.",
+      "Beginne mit den jüngsten Turnieren. Das Jahr des ersten Tores hilft dir bei Spielern aus derselben Nationalmannschaft. Haben zwei Torschützen denselben Nachnamen, gib ihre vollständigen Namen ein.",
+    ),
+    pitfall: l(
+      "The year marks a player’s first World Cup goal. A player may have attended an earlier edition. The total includes penalties scored during matches but excludes qualifying and penalty shoot-outs.",
+      "L’année correspond au premier but en phase finale. Un joueur a pu participer à une édition précédente. Le total inclut les penalties en match, hors qualifications et séances de tirs au but.",
+      "El año corresponde al primer gol en la fase final. Un jugador pudo disputar una edición anterior. Se incluyen los penaltis durante el partido y se excluyen la clasificación y las tandas.",
+      "Das Jahr bezeichnet das erste Tor in der Endrunde. Ein Spieler kann schon an einer früheren Ausgabe teilgenommen haben. Elfmeter im Spiel zählen, Tore in der Qualifikation und im Elfmeterschießen entfallen.",
+    ),
+    sources: [
+      { name: "FIFA · All-time World Cup leading scorers", url: "https://www.fifa.com/en/tournaments/mens/worldcup/articles/fifa-world-cup-all-time-leading-scorers" },
+      { name: "FIFA · Lionel Messi, career and records", url: "https://www.fifa.com/en/articles/lionel-messi-argentina-international-career" },
+    ],
+  },
+  "europa-league-winners": {
+    method: l(
+      "Try the most recent finals first. Then work back decade by decade and use the number of trophies to identify repeat winners. Short names such as Spurs, Ajax and PSV are accepted.",
+      "Commence par les finales récentes, puis remonte décennie par décennie. Le nombre de trophées aide à reconnaître les clubs titrés plusieurs fois. Les noms courts comme Spurs, Ajax et PSV sont acceptés.",
+      "Empieza por las finales recientes y retrocede década a década. El total de trofeos ayuda a identificar a los campeones que repitieron. Se aceptan nombres como Spurs, Ajax y PSV.",
+      "Beginne mit den jüngsten Endspielen und gehe Jahrzehnt für Jahrzehnt zurück. Die Titelzahl hilft bei Mehrfachsiegern. Kurznamen wie Spurs, Ajax und PSV werden akzeptiert.",
+    ),
+    pitfall: l(
+      "The UEFA Cup became the Europa League in 2009, so both names count toward the same record. The Inter-Cities Fairs Cup and the Conference League have separate records.",
+      "La Coupe UEFA a pris le nom de Ligue Europa en 2009. Le palmarès cumule donc les titres sous les deux noms. La Coupe des villes de foires et la Ligue Conférence ont leur propre palmarès.",
+      "La Copa de la UEFA pasó a llamarse Europa League en 2009. Ambos nombres cuentan en el mismo palmarés. La Copa de Ferias y la Conference League tienen sus propias listas.",
+      "Der UEFA-Pokal wurde 2009 zur Europa League. Die Titel beider Wettbewerbsnamen zählen gemeinsam. Der Messestädte-Pokal und die Conference League haben eigene Siegerlisten.",
+    ),
+    sources: [
+      { name: "UEFA · UEFA Cup and Europa League roll of honour", url: "https://www.uefa.com/uefaeuropaleague/news/0275-152d42886a65-efc6ff0e2d60-1000--europa-league-roll-of-honour/" },
+      { name: "UEFA · Finals by season", url: "https://fr.uefa.com/uefaeuropaleague/news/0257-0e98cc8b9873-2d3746e3a39a-1000--c3-le-palmares-complet/" },
+    ],
+  },
   "premier-league-clubs-2026-27": {
     method: l(
       "Work through the easier grounds first, then compare the clues for cities with several clubs. Short names such as Spurs, Man City and Man Utd are accepted.",

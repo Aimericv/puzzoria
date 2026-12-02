@@ -24,7 +24,7 @@ const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(32);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(34);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);
@@ -105,6 +105,33 @@ it("keeps the seasonal Premier League and South American capital answers complet
   expect(replayKnowledge(geography, answers(["La Paz", "Rio de Janeiro", "Cayenne", "Guayaquil"])).found).toHaveLength(0);
   expect(replayKnowledge(geography, answers(capitals))).toMatchObject({completed:true, success:true, score:1000});
   for (const quiz of [league, geography]) {
+   expect(quiz.cohortKey).toBe(`quiz:${quiz.topic}:v1:${locale}`);
+   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+   expect(replayKnowledge(quiz, answers(quiz.items.map(item => item.answer)))).toMatchObject({completed:true, success:true, score:1000});
+  }
+ }
+});
+it("keeps all 55 Europa League titles and every 10-goal World Cup scorer in distinct playable rows", () => {
+ const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
+ const goals = [22, 21, 16, 15, 14, 14, 13, 12, 11, 11, 11, 10, 10, 10, 10, 10, 10];
+ for (const locale of locales) {
+  const europa = generateKnowledge("quiz", locale, date, "seed", "europa-league-winners") as QuizChallenge;
+  expect(europa.items).toHaveLength(31);
+  expect(europa.seconds).toBe(240);
+  expect(europa.items.reduce((total, item) => total + Number(item.prompt.split(" · ")[1]), 0)).toBe(55);
+  expect(europa.items.find(item => item.answer === "Aston Villa")?.prompt).toBe("2026 · 1");
+  expect(europa.items.find(item => item.answer === "Sevilla FC")?.prompt).toBe("2006 · 7");
+  expect(replayKnowledge(europa, answers(["Madrid", "Borussia", "Manchester", "Barcelona"])).found).toHaveLength(0);
+  expect(replayKnowledge(europa, answers(["Atleti", "FC Séville", "Moenchengladbach", "Spurs", "CSKA Moscou"])).found).toHaveLength(5);
+  const world = generateKnowledge("quiz", locale, date, "seed", "world-cup-top-scorers") as QuizChallenge;
+  expect(world.seconds).toBe(180);
+  expect(world.items.map(item => Number(item.prompt.split(" · ")[1]))).toEqual(goals);
+  expect(world.items.find(item => item.answer === "Ronaldo Nazário")?.prompt).toMatch(/ · 15 · 1998$/);
+  expect(world.items.find(item => item.answer === "Jürgen Klinsmann")?.prompt).toMatch(/ · 11 · 1990$/);
+  expect(replayKnowledge(world, answers(["Müller", "Neymar", "Eusébio"])).found).toHaveLength(0);
+  expect(replayKnowledge(world, answers(["Ronaldo", "CR7", "Mbappe", "Gerd Mueller", "Thomas Muller"])).found.map(item => item.answer))
+   .toEqual(["Ronaldo Nazário", "Cristiano Ronaldo", "Kylian Mbappé", "Gerd Müller", "Thomas Müller"]);
+  for (const quiz of [europa, world]) {
    expect(quiz.cohortKey).toBe(`quiz:${quiz.topic}:v1:${locale}`);
    expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
    expect(replayKnowledge(quiz, answers(quiz.items.map(item => item.answer)))).toMatchObject({completed:true, success:true, score:1000});
