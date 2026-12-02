@@ -3182,6 +3182,23 @@ tr:last-child td {
 .knowledge-game .numbered-answers .knowledge-answer-row { min-height: 30px; padding: 4px 6px; }
 .long-answer-list { max-height: min(60dvh, 32rem); overflow-y: auto; scrollbar-gutter: stable; border: 1px solid var(--line); border-radius: 9px; }
 .long-answer-list:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.knowledge-game .quiz-edition-row { min-height: 44px; color: var(--ink); cursor: pointer; }
+.knowledge-game .quiz-edition-row[aria-pressed="true"] { background: #e8edff; box-shadow: inset 3px 0 var(--blue); }
+.quiz-edition-row .knowledge-clue { flex: 1; }
+.knowledge-answer-form .quiz-edition-next { min-height: 44px; margin-top: 3px; font-size: .85rem; }
+.knowledge-game .knowledge-flag-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.knowledge-game .knowledge-flag-grid .knowledge-answer-row { position: relative; display: grid; justify-items: center; grid-template-columns: 1fr; gap: 6px; padding: 8px; min-height: 0; border-width: 1px; border-radius: 9px; text-align: center; }
+.knowledge-flag-grid .knowledge-clue, .knowledge-flag-grid .knowledge-clue img { width: 100%; }
+.knowledge-flag-grid .knowledge-clue img { display: block; height: auto; max-width: 144px; margin-inline: auto; border: 1px solid var(--line); border-radius: 4px; }
+.knowledge-flag-grid .knowledge-answer-row > svg { position: absolute; inset: 5px 5px auto auto; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--surface); }
+.quiz-flag-review { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 9px; text-align: left; }
+.quiz-flag-review summary { font-weight: 750; cursor: pointer; }
+.quiz-flag-review ul { margin: 10px 0 0; padding-inline-start: 20px; font-size: .9rem; }
+.quiz-flag-review li + li { margin-top: 7px; }
+@media(max-width: 650px) {
+  .knowledge-game .knowledge-flag-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.quiz-edition-row:focus-visible, .quiz-edition-next:focus-visible { outline-offset: -2px; }
 .knowledge-game .football-mode { padding: 12px 14px; margin-bottom: 14px; }
 .knowledge-game .football-mode p { margin-top: 5px; font-size: .8rem; }
 .knowledge-game .football-daily-clock { margin-top: 7px; }

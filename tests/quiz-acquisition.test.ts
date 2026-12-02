@@ -4,6 +4,7 @@ import {renderToStaticMarkup} from "react-dom/server";
 import {NextRequest} from "next/server";
 import {expandedQuizTopics} from "../src/lib/quiz-expansion";
 import {quizTopicPath,quizTopics} from "../src/lib/knowledge-catalog";
+import {editionAnswer, editionWinner} from "../src/lib/quiz-edition";
 import {generateKnowledge,validateKnowledgeContent} from "../src/lib/server/knowledge-content";
 import {publicChallenge,validateChallenge} from "../src/lib/challenges";
 import type {QuizChallenge} from "../src/lib/knowledge-types";
@@ -24,7 +25,7 @@ const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(34);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(36);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);
@@ -136,6 +137,39 @@ it("keeps all 55 Europa League titles and every 10-goal World Cup scorer in dist
    expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
    expect(replayKnowledge(quiz, answers(quiz.items.map(item => item.answer)))).toMatchObject({completed:true, success:true, score:1000});
   }
+ }
+});
+it("keeps all 48 Copa América rows in order and only scores the selected edition", () => {
+ const years = [1916,1917,1919,1920,1921,1922,1923,1924,1925,1926,1927,1929,1935,1937,1939,1941,1942,1945,1946,1947,1949,1953,1955,1956,1957,1959,1959,1963,1967,1975,1979,1983,1987,1989,1991,1993,1995,1997,1999,2001,2004,2007,2011,2015,2016,2019,2021,2024];
+ for (const locale of locales) {
+  const c = generateKnowledge("quiz", locale, date, "seed", "copa-america-winners") as QuizChallenge;
+  expect(c.items.map(item => Number(item.prompt.slice(0, 4)))).toEqual(years);
+  expect(c.seconds).toBe(480);
+  expect(c.cohortKey).toBe(`quiz:copa-america-winners:v1:${locale}`);
+  expect(c.items.slice(25,27).map(item => item.prompt)).toEqual(["1959 · "+({en:"Argentina",fr:"Argentine",es:"Argentina",de:"Argentinien"}[locale]),"1959 · "+({en:"Ecuador",fr:"Équateur",es:"Ecuador",de:"Ecuador"}[locale])]);
+  const action = (id: string, value: string) => ({ kind:"answer", value:editionAnswer(id, value) });
+  expect(replayKnowledge(c, [{kind:"answer",value:"Uruguay"}, action("25","Uruguay"), action("26","Argentina"), action("1","6Uruguay")]).found).toHaveLength(0);
+  const two = replayKnowledge(c, [action("25","ARG"), action("25","Argentina"), action("26","URU")]);
+  expect(two.found.map(item => item.id)).toEqual(["25","26"]);
+  const winners = c.items.map(item => editionWinner(item.answer));
+  expect(new Set(winners).size).toBe(8);
+  expect(winners.filter(winner => winner === winners.at(-1))).toHaveLength(16);
+  const perfect = replayKnowledge(c, c.items.map(item => ({kind:"answer",value:item.answer})));
+  expect(perfect).toMatchObject({completed:true,success:true,score:1000});
+  expect(JSON.stringify(publicChallenge(c))).not.toMatch(/"(?:answer|aliases)"/);
+ }
+});
+it("contains each South American flag once with distinct seeded order and translated country answers", () => {
+ for (const locale of locales) {
+  const c = generateKnowledge("quiz", locale, date, "first", "flags-south-america") as QuizChallenge;
+  const second = generateKnowledge("quiz", locale, date, "second", "flags-south-america") as QuizChallenge;
+  expect(c.items.map(item => item.prompt).sort()).toEqual(Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0")));
+  expect(c.items.map(item => item.prompt)).not.toEqual(second.items.map(item => item.prompt));
+  expect(c.seconds).toBe(90);
+  expect(c.cohortKey).toBe(`quiz:flags-south-america:v1:${locale}`);
+  expect(replayKnowledge(c, ["Bresil","Equateur","Peru","Guyana","Guyane française"].map(value=>({kind:"answer",value}))).found).toHaveLength(4);
+  expect(replayKnowledge(c, c.items.map(item => ({kind:"answer",value:item.answer})))).toMatchObject({completed:true,success:true,score:1000});
+  expect(JSON.stringify(publicChallenge(c))).not.toMatch(/"(?:answer|aliases)"/);
  }
 });
 it("covers 195 unique countries, explicit regional conventions, all states/capitals and common spelling aliases",()=>{

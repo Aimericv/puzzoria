@@ -6,6 +6,7 @@ import { africaCapitals } from "./data/africa-capitals.v1";
 import { ligue1Champions } from "./data/ligue-1-champions.v1";
 import { premierLeagueClubs, southAmericanCapitals } from "./data/premier-league-south-america.v1";
 import { europaLeagueWinners, worldCupTopScorers } from "./data/football-honours-2026.v1";
+import { copaAmericaWinners, southAmericaFlags } from "./data/copa-america.v1";
 import { seededRandom, shuffled } from "../random";
 import type { ClubSpell, KnowledgeChallenge, QuizItem } from "../knowledge-types";
 import { normalizeAnswer } from "../knowledge-types";
@@ -18,6 +19,8 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "copa-america-winners": copaAmericaWinners,
+  "flags-south-america": southAmericaFlags,
   "world-cup-top-scorers": worldCupTopScorers,
   "europa-league-winners": europaLeagueWinners,
   "premier-league-clubs-2026-27": premierLeagueClubs,
@@ -131,7 +134,9 @@ export function generateKnowledge(game: "quiz" | "football", locale: Locale, dat
     const items = shuffled(mapCountries, random).map((r, i) => ({ id: String(i), prompt: r.name[locale], answer: r.region, aliases: [r.region] }));
     return { ...base, kind: game, topic: topic.id, title: topic.title[locale], seconds: topic.seconds, items, format: "map", mapId: "europe-v1", cohortKey: `quiz:${topic.id}:v1:${locale}` };
   }
-  const items: QuizItem[] = contents[topic.id].map((r,i) => ({ id:String(i), prompt:r.prompt[locale], answer:r.answer[locale], aliases:[...Object.values(r.answer), ...(r.aliases ?? [])] }));
+  const rows = contents[topic.id];
+  const deck = topic.id === "flags-south-america" ? shuffled(rows, random) : rows;
+  const items: QuizItem[] = deck.map((r,i) => ({ id:String(i), prompt:r.prompt[locale], answer:r.answer[locale], aliases:[...Object.values(r.answer), ...(r.aliases ?? [])] }));
   return { ...base, kind:game, topic:topic.id, title:topic.title[locale], seconds:topic.seconds, items, cohortKey:`quiz:${topic.id}:v1:${locale}` };
 }
 
