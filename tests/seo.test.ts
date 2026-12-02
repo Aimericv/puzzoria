@@ -120,11 +120,11 @@ describe("SEO canonicalization and international versions", () => {
       ),
     ).toBe(true);
   });
-  it("discovers the football honours and Africa capitals quizzes in every language after quiz launch", () => {
+  it("discovers the recent football and geography quizzes in every language", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
     const entries = sitemap();
-    for (const id of ["ballon-dor-winners", "euro-winners", "capitals-africa", "ligue-1-champions"]) {
+    for (const id of ["ballon-dor-winners", "euro-winners", "capitals-africa", "ligue-1-champions", "premier-league-clubs-2026-27", "capitals-south-america"]) {
       const topic = quizTopic(id)!;
       const urls = Object.fromEntries(locales.map(locale => [locale, siteOrigin + quizTopicPath(locale, topic)]));
       for (const url of Object.values(urls)) {

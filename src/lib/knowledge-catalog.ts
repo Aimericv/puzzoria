@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "premier-league-clubs-2026-27",
+    slug: languages("premier-league-clubs-2026-27-quiz", "quiz-clubs-premier-league-2026-2027", "quiz-clubes-premier-league-2026-2027", "premier-league-vereine-2026-27-quiz"),
+    title: languages("Premier League 2026/27 quiz: all 20 clubs", "Quiz Premier League 2026–2027 : les 20 clubs", "Quiz Premier League 2026-2027: los 20 clubes", "Premier League 2026/27: Quiz zu allen 20 Vereinen"),
+    description: languages(
+      "Can you name the 20 Premier League clubs of 2026/27 from their city and home stadium? Enter the clubs in any order in three minutes.",
+      "Retrouve les 20 clubs de Premier League 2026–2027 grâce à leur ville et leur stade. Saisis les clubs dans l’ordre que tu veux en trois minutes.",
+      "Encuentra los 20 clubes de la Premier League 2026-2027 a partir de su ciudad y estadio. Responde en cualquier orden en tres minutos.",
+      "Errate die 20 Premier-League-Vereine der Saison 2026/27 anhand von Stadt und Heimstadion. Antworte in drei Minuten in beliebiger Reihenfolge.",
+    ),
+    scope: languages(
+      "The 20 clubs in the 2026/27 English top flight. Each clue gives the location and the season’s designated home ground.",
+      "Les 20 clubs de l’élite anglaise en 2026–2027. Chaque indice donne la ville ou l’agglomération et le stade principal de la saison.",
+      "Los 20 clubes de la primera división inglesa en 2026-2027. Cada pista da la localidad o el área urbana y el estadio principal de esa temporada.",
+      "Die 20 Vereine der höchsten englischen Liga 2026/27. Jeder Hinweis nennt den Ort oder Ballungsraum und das Heimstadion der Saison.",
+    ),
+    emoji: "🏟️", count: 20, seconds: 180, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
+  {
+    id: "capitals-south-america",
+    slug: languages("south-american-capitals-quiz", "quiz-capitales-amerique-du-sud", "quiz-capitales-america-del-sur", "hauptstaedte-suedamerikas-quiz"),
+    title: languages("South American capitals quiz: all 12 countries", "Quiz capitales d’Amérique du Sud : les 12 pays", "Quiz de capitales de América del Sur: los 12 países", "Hauptstädte Südamerikas: Quiz zu allen 12 Ländern"),
+    description: languages(
+      "Find the capitals of all 12 South American countries in 90 seconds. Type the cities in any order and review the missing capitals at the end.",
+      "Retrouve les capitales des 12 pays d’Amérique du Sud en 90 secondes. Réponds dans l’ordre de ton choix et retrouve les villes manquées à la fin.",
+      "Encuentra las capitales de los 12 países de América del Sur en 90 segundos. Responde en cualquier orden y repasa las ciudades que te falten.",
+      "Finde in 90 Sekunden die Hauptstädte aller 12 Länder Südamerikas. Antworte in beliebiger Reihenfolge und prüfe fehlende Städte in der Auflösung.",
+    ),
+    scope: languages(
+      "One capital for each sovereign state in South America. The Bolivian clue asks for the constitutional capital.",
+      "Une capitale pour chacun des 12 États souverains d’Amérique du Sud. Pour la Bolivie, le quiz demande la capitale constitutionnelle.",
+      "Una capital por cada Estado soberano de América del Sur. En el caso de Bolivia se pide la capital constitucional.",
+      "Eine Hauptstadt pro souveränem Staat in Südamerika. Für Bolivien ist die verfassungsmäßige Hauptstadt gefragt.",
+    ),
+    emoji: "🌎", count: 12, seconds: 90, category: languages("Geography", "Géographie", "Geografía", "Erdkunde"),
+  },
+  {
     id: "capitals-africa",
     slug: languages("africa-capitals-quiz", "quiz-capitales-afrique", "quiz-capitales-africa", "hauptstaedte-afrikas-quiz"),
     title: languages("African capitals quiz: all 54 countries", "Quiz capitales d’Afrique : les 54 pays", "Quiz de capitales de África: los 54 países", "Hauptstädte Afrikas: Quiz zu allen 54 Ländern"),
