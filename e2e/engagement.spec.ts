@@ -35,7 +35,14 @@ test.afterEach(async ({ page }) => {
 async function guess(page: Page, word: string, locale: Locale = "fr") {
   await expect(page.locator(".touch-keyboard .wide-key").first()).toBeEnabled();
   await page.locator(".word-board").focus();
-  await page.keyboard.type(normalizeWord(word));
+  // Playwright inserts non-US characters as text instead of firing keydown.
+  for (const letter of normalizeWord(word)) {
+    if (letter === "ẞ") {
+      await page.locator(".touch-keyboard").getByRole("button", { name: letter, exact: true }).click();
+    } else {
+      await page.keyboard.type(letter);
+    }
+  }
   await page
     .getByRole("button", { name: t(locale).enter, exact: true })
     .click();
