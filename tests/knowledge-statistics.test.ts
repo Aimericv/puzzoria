@@ -103,10 +103,11 @@ it.each([
   { topic: "capitals-africa", total: 54 },
   { topic: "ligue-1-champions", total: 19 },
   { topic: "ballon-dor-winners", total: 15 },
+  { topic: "ballon-dor-winners", total: 26, version: 2 },
   { topic: "euro-winners", total: 10 },
-])("keeps $topic completion counts, tied perfect times and personal records coherent", ({topic, total}) => {
+])("keeps $topic ($total slots) completion counts, tied perfect times and personal records coherent", ({topic, total, version=1}) => {
   for (const locale of locales) {
-    const current: Completion = { ...base, locale, knowledgeSet: `quiz:${topic}:v1:${locale}`, answersFound: total, answersTotal: total };
+    const current: Completion = { ...base, locale, knowledgeSet: `quiz:${topic}:v${version}:${locale}`, answersFound: total, answersTotal: total };
     const peers = Array.from({ length: 20 }, (_, i) => ({ ...peer(i), locale, knowledgeSet: current.knowledgeSet, answersFound: total, answersTotal: total }));
     expect(comparisonStatistics(peers, current)).toMatchObject({ fasterThanPercent: 0, quizAverageAnswers: total });
     expect(comparisonStatistics(peers.slice(1), current)).toBeNull();
@@ -118,7 +119,7 @@ it.each([
     const history = [
       { ...peers[0], duration: 60 },
       { ...peers[1], knowledgeSet: `quiz:world-cup:v1:${locale}`, duration: 1 },
-      { ...peers[2], knowledgeSet: `quiz:${topic}:v2:${locale}`, duration: 1 },
+      { ...peers[2], knowledgeSet: `quiz:${topic}:v${version === 1 ? 2 : 1}:${locale}`, duration: 1 },
     ];
     expect(personalResultStatistics(history, current)).toMatchObject({ bestTime: 30, averageTime: 45 });
   }

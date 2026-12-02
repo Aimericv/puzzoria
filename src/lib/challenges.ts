@@ -138,6 +138,10 @@ export function validateChallenge(challenge: Challenge): void {
   if (challenge.kind === "quiz") {
     if (challenge.format && (challenge.format !== "map" || challenge.mapId !== "europe-v1" || challenge.topic !== "europe-map" || challenge.items.length !== 44 || new Set(challenge.items.map(i=>i.answer)).size !== 44 || challenge.items.some(i=>!/^z[a-f0-9]{8}$/.test(i.answer)))) throw new Error("Invalid map quiz");
     if (challenge.items.length < 5 || challenge.items.length > 200 || new Set(challenge.items.map(i=>i.id)).size !== challenge.items.length || !Number.isInteger(challenge.seconds) || challenge.seconds < 30 || challenge.seconds > 600 || challenge.items.some(i=>!i.answer || !i.prompt || !i.aliases.length)) throw new Error("Invalid quiz");
+    if (challenge.editions) {
+      const years = [...challenge.items.map(item => item.prompt), challenge.editions.unawardedYear];
+      if (challenge.format || challenge.topic !== "ballon-dor-winners" || years.some(year => !/^\d{4}$/.test(year)) || new Set(years).size !== years.length) throw new Error("Invalid quiz editions");
+    }
   } else if (challenge.kind === "football") {
     if (!challenge.answer || challenge.clubs.length < 2 || challenge.attempts !== 6 || !challenge.sources.length) throw new Error("Invalid football career");
   } else if (challenge.kind === "ranking") {

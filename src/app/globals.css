@@ -3180,6 +3180,9 @@ tr:last-child td {
 .knowledge-game .numbered-answers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .numbered-answers .knowledge-clue { flex: 0 0 1.8em; font-size: .72rem; font-variant-numeric: tabular-nums; }
 .knowledge-game .numbered-answers .knowledge-answer-row { min-height: 30px; padding: 4px 6px; }
+.knowledge-game .edition-answers { grid-template-columns: minmax(0, 1fr); }
+.edition-answers .knowledge-clue { flex: 0 0 3em; font-variant-numeric: tabular-nums; }
+.edition-answers .unawarded { color: var(--muted); background: var(--bg); }
 .long-answer-list { max-height: min(60dvh, 32rem); overflow-y: auto; scrollbar-gutter: stable; border: 1px solid var(--line); border-radius: 9px; }
 .long-answer-list:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .knowledge-game .football-mode { padding: 12px 14px; margin-bottom: 14px; }
