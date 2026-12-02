@@ -5,6 +5,44 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "bundesliga-clubs-2026-27": {
+    method: l(
+      "Start with familiar grounds, then use the location to place the smaller clubs. German abbreviations such as BVB, HSV or S04 work in every language of the quiz.",
+      "Commence par les stades que tu connais, puis aide-toi de leur emplacement pour les clubs moins familiers. Les sigles BVB, HSV ou S04 sont acceptés dans les quatre langues.",
+      "Empieza por los estadios que reconozcas y usa la localidad para situar los clubes menos conocidos. Las siglas BVB, HSV o S04 valen en todos los idiomas.",
+      "Beginne mit den bekanntesten Stadien. Bei kleineren Vereinen hilft der Standort. Kürzel wie BVB, HSV oder S04 werden in allen Quizsprachen anerkannt.",
+    ),
+    pitfall: l(
+      "Schalke play in Gelsenkirchen and Hoffenheim’s SNP Arena is in Sinsheim. The clue uses the 2026/27 stadium name. Two clubs go by Borussia, so add the city or use an unambiguous short name.",
+      "Schalke joue à Gelsenkirchen et la SNP Arena de Hoffenheim se trouve à Sinsheim. Les stades portent leur nom de 2026–2027. Deux clubs s’appellent Borussia, précise donc la ville ou saisis un sigle distinctif.",
+      "El Schalke juega en Gelsenkirchen y el SNP Arena del Hoffenheim queda en Sinsheim. Se usan los nombres de estadios de la temporada 2026-2027. Hay dos Borussia, así que especifica la ciudad o usa un nombre corto inequívoco.",
+      "Schalke spielt in Gelsenkirchen, die SNP Arena der TSG Hoffenheim liegt in Sinsheim. Angezeigt werden die Stadionnamen der Saison 2026/27. Bei Borussia hilft der Ortszusatz, da zwei Vereine so heißen.",
+    ),
+    sources: [
+      { name:"Bundesliga · Clubübersicht 2026/27", url:"https://www.bundesliga.com/de/bundesliga/clubs?firsttab=zentren" },
+      { name:"Bundesliga · Stadiums 2026/27", url:"https://www.bundesliga.com/en/bundesliga/news/stadiums-germany-2026-27-munich-dortmund-37962" },
+    ],
+  },
+  "capitals-southeast-asia": {
+    method: l(
+      "Work through mainland Southeast Asia first, then move to the islands. You can answer in any order. Spelling without accents and common transliterations such as Naypyidaw are accepted.",
+      "Parcours d’abord l’Asie du Sud-Est continentale, puis passe aux îles. Tu peux répondre dans n’importe quel ordre. Les accents et les variantes comme Naypyidaw sont acceptés.",
+      "Empieza por la parte continental del Sudeste Asiático y pasa luego a las islas. Responde en el orden que quieras. Se aceptan grafías sin tildes y variantes como Naypyidaw.",
+      "Beginne mit dem südostasiatischen Festland und gehe danach die Inseln durch. Die Reihenfolge ist frei. Schreibweisen ohne Akzente und Varianten wie Naypyidaw zählen.",
+    ),
+    pitfall: l(
+      "Kuala Lumpur is Malaysia’s national capital, while Putrajaya is its administrative centre. For Indonesia, the quiz uses Jakarta at the December 2026 cutoff. The planned transfer to Nusantara is a separate step.",
+      "Kuala Lumpur est la capitale nationale de la Malaisie et Putrajaya son centre administratif. Pour l’Indonésie, le quiz retient Jakarta à la date de référence de décembre 2026. Le transfert vers Nusantara fait l’objet d’une décision distincte.",
+      "Kuala Lumpur es la capital nacional de Malasia y Putrajaya su centro administrativo. Para Indonesia se toma Yakarta con fecha de referencia de diciembre de 2026. El traslado a Nusantara es un paso distinto.",
+      "Kuala Lumpur ist Malaysias Hauptstadt, Putrajaya der Verwaltungssitz. Für Indonesien zählt Jakarta nach dem Stand von Dezember 2026. Der geplante Umzug nach Nusantara ist ein eigener Schritt.",
+    ),
+    sources: [
+      un,
+      { name:"UNdata · Indonesia", url:"https://data.un.org/legacy/en/iso/id.html" },
+      { name:"Malaysia · Federal territories", url:"https://www.kln.gov.my/web/fin_helsinki/post/federal-territory-day-hari-wilayah-persekutuan" },
+      { name:"Indonesia · Jakarta and the capital transfer", url:"https://setkab.go.id/en/president-jokowi-signs-law-on-special-regional-province-of-jakarta/" },
+    ],
+  },
   "copa-america-winners": {
     method: l(
       "Pick an edition from the list or work through them in order. The selected year and host stay above the answer field. Start with the finals you remember, then try the early tournaments.",

@@ -28,6 +28,11 @@ const olderTopics = [
  { topic: quizTopic("ligue-1-champions")!, answer: "ASSE", clue: /^1956\/57 · 10 / },
 ];
 
+const regionalTopics = [
+ { topic: quizTopic("bundesliga-clubs-2026-27")!, answer: "S04", clue: /^Gelsenkirchen · VELTINS-Arena$/ },
+ { topic: quizTopic("capitals-southeast-asia")!, answer: "Naypyidaw", clue: /Myanmar/ },
+];
+
 const southAmericanTopics = [quizTopic("copa-america-winners")!, quizTopic("flags-south-america")!];
 
 const homeQuizLabels = {
@@ -51,7 +56,7 @@ for(const locale of locales){
   await expect(seeAll).toHaveAttribute("href", catalogue);
   const cards = section.locator(".quiz-topic-card");
   await expect(cards).toHaveCount(4);
-  const latest = [...southAmericanTopics.map(topic => ({topic})), ...newTopics];
+  const latest = [...regionalTopics, ...southAmericanTopics.map(topic => ({topic}))];
   const html = await response!.text();
   for (const [index, {topic}] of latest.entries()) {
    const path = quizTopicPath(locale, topic);
@@ -61,7 +66,7 @@ for(const locale of locales){
   }
   await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
   await expect(cards.first()).toBeInViewport();
-  for (const topic of southAmericanTopics) {
+  for (const {topic} of regionalTopics) {
    await cards.filter({hasText:topic.title[locale]}).click();
    await expect(page.getByRole("heading", {name:topic.title[locale], exact:true, level:1})).toBeVisible();
    await expect(quizMenu).toHaveAttribute("aria-current", "location");
@@ -80,7 +85,7 @@ for(const locale of locales){
   const context=await browser.newContext({baseURL,javaScriptEnabled:false});const page=await context.newPage();
   try{
    await page.goto(`/${locale}/quiz`);await expect(page.locator('.quiz-topic-card')).toHaveCount(quizTopics.length);
-   for(const topic of [...expandedQuizTopics, ...southAmericanTopics, ...[...honours, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
+   for(const topic of [...expandedQuizTopics, ...southAmericanTopics, ...[...honours, ...regionalTopics, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
     const response=await page.goto(quizTopicPath(locale,topic));expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(topic.title[locale]);await expect(page).toHaveTitle(new RegExp('Puzzoria'));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',topic.description[locale]);
@@ -179,7 +184,7 @@ for(const locale of locales){
   await expect(game.locator("[data-flag-review] li")).toHaveCount(3);
   await expect(game.locator("[data-flag-review] li").first()).toContainText(/Venezuela/);
  });
- for (const {topic, answer, clue} of [...newTopics, ...previousTopics, ...olderTopics]) {
+ for (const {topic, answer, clue} of [...regionalTopics, ...newTopics, ...previousTopics, ...olderTopics]) {
   test(`${topic.id} in ${locale}: clues, sticky answer input, progress and correction`, async ({page}) => {
    const copy = kt(locale);
    const themePath = quizThemePath(locale, themeForTopic(topic.id)!);

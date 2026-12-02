@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "bundesliga-clubs-2026-27",
+    slug: languages("bundesliga-clubs-2026-27-quiz", "quiz-clubs-bundesliga-2026-2027", "quiz-clubes-bundesliga-2026-2027", "bundesliga-vereine-2026-27-quiz"),
+    title: languages("Bundesliga 2026/27 quiz: all 18 clubs", "Quiz Bundesliga 2026–2027 : les 18 clubs", "Quiz Bundesliga 2026-2027: los 18 clubes", "Bundesliga-Quiz 2026/27: Alle 18 Vereine"),
+    description: languages(
+      "Name the 18 Bundesliga clubs of 2026/27 from the town and home stadium. You have three minutes, with common club names and abbreviations accepted.",
+      "Retrouve les 18 clubs de Bundesliga 2026–2027 grâce à leur ville et leur stade. Trois minutes pour jouer, avec les noms courts et sigles courants acceptés.",
+      "Identifica los 18 clubes de la Bundesliga 2026-2027 por su ciudad y estadio. Tienes tres minutos y se aceptan nombres cortos y siglas habituales.",
+      "Errate die 18 Bundesliga-Vereine 2026/27 anhand von Ort und Heimstadion. Du hast drei Minuten. Gängige Kurznamen und Vereinsabkürzungen zählen.",
+    ),
+    scope: languages(
+      "The 18 clubs in Germany’s first division for 2026/27. The location is the town where the season’s home ground is based.",
+      "Les 18 clubs de première division allemande en 2026–2027. La ville indiquée est celle du stade où le club joue à domicile cette saison.",
+      "Los 18 clubes de la primera división alemana en 2026-2027. La localidad de la pista corresponde al estadio donde juegan en casa esa temporada.",
+      "Die 18 Vereine der höchsten deutschen Spielklasse 2026/27. Der Ortsname bezeichnet den Standort des Heimstadions dieser Saison.",
+    ),
+    emoji: "🏟️", count: 18, seconds: 180, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
+  {
+    id: "capitals-southeast-asia",
+    slug: languages("southeast-asian-capitals-quiz", "quiz-capitales-asie-du-sud-est", "quiz-capitales-sudeste-asiatico", "hauptstaedte-suedostasiens-quiz"),
+    title: languages("Southeast Asian capitals quiz: all 11 countries", "Quiz des 11 capitales d’Asie du Sud-Est", "Quiz de las 11 capitales del Sudeste Asiático", "Hauptstädte Südostasiens: Quiz zu allen 11 Ländern"),
+    description: languages(
+      "Find all 11 capitals of Southeast Asia in 90 seconds, from Myanmar to Timor-Leste. Type the cities in any order and review your misses.",
+      "Retrouve les 11 capitales d’Asie du Sud-Est en 90 secondes, du Myanmar au Timor oriental. Réponds dans l’ordre que tu veux, puis révise les villes manquées.",
+      "Encuentra las 11 capitales del Sudeste Asiático en 90 segundos, de Myanmar a Timor Oriental. Responde en cualquier orden y revisa tus fallos.",
+      "Finde in 90 Sekunden alle elf Hauptstädte Südostasiens, von Myanmar bis Osttimor. Antworte in beliebiger Reihenfolge und prüfe fehlende Städte.",
+    ),
+    scope: languages(
+      "The national capitals of all 11 UN member states in the M49 Southeast Asian region. Indonesia follows the December 2026 reference date.",
+      "Les capitales nationales des 11 États membres de l’ONU d’Asie du Sud-Est selon la classification M49. Pour l’Indonésie, la date de référence est décembre 2026.",
+      "Las capitales nacionales de los 11 Estados miembros de la ONU del Sudeste Asiático según M49. Para Indonesia se usa diciembre de 2026 como referencia.",
+      "Die nationalen Hauptstädte aller elf UN-Mitgliedstaaten der M49-Region Südostasien. Für Indonesien gilt der Stand von Dezember 2026.",
+    ),
+    emoji: "🌏", count: 11, seconds: 90, category: geography,
+  },
+  {
     id: "copa-america-winners",
     slug: languages("copa-america-winners-by-year-quiz", "quiz-vainqueurs-copa-america", "quiz-campeones-copa-america", "copa-america-sieger-quiz"),
     title: languages("Copa América winners by year: 48-edition quiz", "Quiz Copa América : les 48 vainqueurs par édition", "Quiz Copa América: campeones de las 48 ediciones", "Copa América: Sieger aller 48 Ausgaben im Quiz"),
