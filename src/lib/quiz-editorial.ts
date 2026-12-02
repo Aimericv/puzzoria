@@ -5,6 +5,43 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "premier-league-clubs-2026-27": {
+    method: l(
+      "Work through the easier grounds first, then compare the clues for cities with several clubs. Short names such as Spurs, Man City and Man Utd are accepted.",
+      "Commence par les stades que tu reconnais, puis compare les indices pour les villes qui ont plusieurs clubs. Spurs, Man City et Man Utd sont acceptés.",
+      "Empieza por los estadios que reconozcas y usa las pistas para separar los clubes de una misma ciudad. Se aceptan nombres como Spurs, Man City y Man Utd.",
+      "Beginne mit bekannten Stadien. Nutze anschließend die Hinweise zu Städten mit mehreren Vereinen. Kürzel wie Spurs, Man City und Man Utd werden akzeptiert.",
+    ),
+    pitfall: l(
+      "This is the 2026/27 roster, including promoted Coventry City, Hull City and Ipswich Town. The stadium clue uses the club’s home for this season, so Everton’s former ground Goodison Park is outside the list.",
+      "L’effectif de 2026–2027 comprend les promus Coventry City, Hull City et Ipswich Town. L’indice retient le stade principal de la saison. Pour Everton, il s’agit de son stade actuel à Bramley-Moore Dock.",
+      "La temporada 2026-2027 incluye a los ascendidos Coventry City, Hull City e Ipswich Town. La pista usa el estadio de esa temporada. En el caso del Everton se trata de su nueva sede en Bramley-Moore Dock.",
+      "In der Saison 2026/27 sind die Aufsteiger Coventry City, Hull City und Ipswich Town dabei. Gesucht sind die Heimstadien dieser Saison. Everton trägt seine Spiele inzwischen am Bramley-Moore Dock aus.",
+    ),
+    sources: [
+      { name: "Premier League · 2026/27 stadiums", url: "https://www.premierleague.com/en/news/4725666" },
+      { name: "Premier League · 2026/27 fixtures", url: "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-2026-27-premier-league-season" },
+    ],
+  },
+  "capitals-south-america": {
+    method: l(
+      "Start along the Andes, then move through the Atlantic coast and the north. You can enter cities in any order. Spelling without accents and common variants such as Santiago de Chile are accepted.",
+      "Commence par les pays des Andes, puis passe à la côte atlantique et au nord du continent. Réponds dans l’ordre que tu veux. Les graphies sans accent et des variantes comme Santiago du Chili sont acceptées.",
+      "Empieza por los Andes y recorre después la costa atlántica y el norte del continente. Responde en cualquier orden. Se aceptan grafías sin tildes y variantes habituales como Santiago de Chile.",
+      "Beginne bei den Anden und gehe dann die Atlantikküste und den Norden durch. Die Reihenfolge ist frei. Namen ohne Akzente und Varianten wie Santiago de Chile werden akzeptiert.",
+    ),
+    pitfall: l(
+      "The Bolivian constitution designates Sucre as the capital. La Paz is the seat of government. French Guiana is a French territory, outside the 12 sovereign states in this quiz.",
+      "La Constitution bolivienne désigne Sucre comme capitale. La Paz est le siège du gouvernement. La Guyane française fait partie de la France, en dehors des 12 États souverains de ce quiz.",
+      "La Constitución boliviana designa a Sucre como capital. La Paz es la sede del Gobierno. La Guayana Francesa forma parte de Francia y queda fuera de los 12 Estados soberanos del quiz.",
+      "Laut bolivianischer Verfassung ist Sucre die Hauptstadt. La Paz ist der Regierungssitz. Französisch-Guayana gehört zu Frankreich und liegt außerhalb der 12 souveränen Staaten im Quiz.",
+    ),
+    sources: [
+      un,
+      { name: "UNdata · Country profiles", url: "https://data.un.org/" },
+      { name: "Bolivia · Constitución, artículo 6", url: "https://www.senapi.gob.bo/normativas/constitucion-politica-del-estado/constitucion-politica-del-estado-plurinacional-de-bolivia" },
+    ],
+  },
   "capitals-africa": {
     method: l(
       "Enter cities in any order. If you get stuck, use the initial of the localised city name, leaving out a leading article. Common spellings and accents are accepted.",

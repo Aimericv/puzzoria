@@ -24,7 +24,7 @@ const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(30);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(32);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);
@@ -87,6 +87,28 @@ it("covers the 87 awarded French top-flight seasons with separate Lille entries 
   expect(replayKnowledge(quiz, answers(["Paris", "Olympique", "Marseille", "OM"]))).toMatchObject({found:[{answer:"Olympique de Marseille"}], feedback:"duplicate"});
   expect(replayKnowledge(quiz, answers(quiz.items.map(item => item.answer)))).toMatchObject({completed:true, success:true, score:1000});
   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+ }
+});
+it("keeps the seasonal Premier League and South American capital answers complete and unambiguous", () => {
+ const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
+ const clubs = ["Arsenal", "Aston Villa", "AFC Bournemouth", "Brentford", "Brighton & Hove Albion", "Chelsea", "Coventry City", "Crystal Palace", "Everton", "Fulham", "Hull City", "Ipswich Town", "Leeds United", "Liverpool FC", "Manchester City", "Manchester United", "Newcastle United", "Nottingham Forest", "Sunderland", "Tottenham Hotspur"];
+ const capitals = ["Buenos Aires", "Sucre", "Brasilia", "Santiago", "Bogota", "Quito", "Georgetown", "Asuncion", "Lima", "Paramaribo", "Montevideo", "Caracas"];
+ for (const locale of locales) {
+  const league = generateKnowledge("quiz", locale, date, "seed", "premier-league-clubs-2026-27") as QuizChallenge;
+  expect(league.items.map(item => item.answer)).toEqual(clubs);
+  expect(league.items.find(item => item.answer === "Everton")?.prompt).toContain("Hill Dickinson Stadium");
+  expect(league.items.find(item => item.answer === "Manchester United")?.prompt).toContain("Old Trafford");
+  expect(replayKnowledge(league, answers(["Manchester", "United", "Bournemouth FC", "West Ham", "Wolverhampton"])).found).toHaveLength(0);
+  expect(replayKnowledge(league, answers(["Spurs", "MUFC", "Man City", "Ipswich", "Coventry", "Hull"])).found).toHaveLength(6);
+  const geography = generateKnowledge("quiz", locale, date, "seed", "capitals-south-america") as QuizChallenge;
+  expect(geography.items).toHaveLength(12);
+  expect(replayKnowledge(geography, answers(["La Paz", "Rio de Janeiro", "Cayenne", "Guayaquil"])).found).toHaveLength(0);
+  expect(replayKnowledge(geography, answers(capitals))).toMatchObject({completed:true, success:true, score:1000});
+  for (const quiz of [league, geography]) {
+   expect(quiz.cohortKey).toBe(`quiz:${quiz.topic}:v1:${locale}`);
+   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+   expect(replayKnowledge(quiz, answers(quiz.items.map(item => item.answer)))).toMatchObject({completed:true, success:true, score:1000});
+  }
  }
 });
 it("covers 195 unique countries, explicit regional conventions, all states/capitals and common spelling aliases",()=>{
