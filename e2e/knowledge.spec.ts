@@ -42,12 +42,13 @@ test("long quiz clues browse independently of answer, clock and score", async ({
   await answers.evaluate(element => { element.scrollTop = element.scrollHeight; });
   const last = answers.locator("[data-quiz-item]").last();
   await expect(last).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(originalViewportScroll);
   await last.click();
   await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(input).toBeFocused();
   for (const control of [input, game.locator(".knowledge-scoreboard"), game.getByRole("progressbar")]) {
     await expect(control).toBeInViewport({ ratio: 1 });
   }
-  expect(await page.evaluate(() => window.scrollY)).toBe(originalViewportScroll);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   await page.screenshot({path:`test-results/quiz-layout-long-${info.project.name}.png`});
 });

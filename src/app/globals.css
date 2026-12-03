@@ -3246,7 +3246,9 @@ tr:last-child td {
 .knowledge-map { max-width: none; outline: none; scroll-margin-top: 12px; }
 .knowledge-map .map-quiz-preview img { max-height: min(40svh, 280px); object-fit: contain; }
 .page-container:has(> .quiz-page-heading) { padding-top: clamp(14px, 2.5vw, 28px); }
-.quiz-back-link { margin-bottom: 8px; }
+.quiz-page-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.quiz-page-topline .quiz-back-link { margin: 0; }
+.quiz-page-topline .game-date { margin: 0; color: var(--muted); font-size: .75rem; }
 .quiz-page-heading { margin-bottom: 16px; }
 .quiz-page-heading h1 { margin: 0 0 5px; font-size: clamp(1.45rem, 3vw, 2.2rem); overflow-wrap: anywhere; }
 .quiz-page-heading p, .quiz-page-scope { max-width: 90ch; color: #53617a; font-size: .9rem; line-height: 1.5; }

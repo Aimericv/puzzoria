@@ -172,6 +172,11 @@ export default async function GamePage({ params }: Props) {
     meta = registry[game];
   const topic = r.quizCategory ? quizTopics.find(t => t.id === r.quizCategory) : undefined;
   const quizPage = game === "quiz";
+  const modeLabel = practice ? rt(locale).practice : archived ? m.archiveGame : pg(locale).daily;
+  const backLink = <Link className={`back-link${quizPage ? " quiz-back-link" : ""}`} href={topic ? `/${locale}/quiz` : `/${locale}`}>
+    <ChevronLeft size={17} />
+    {topic ? kt(locale).quizName : m.back}
+  </Link>;
   if (game === "rareword" && practice) permanentRedirect(gamePath(locale,"rareword"));
   const challenge = practice
     ? null
@@ -194,10 +199,7 @@ export default async function GamePage({ params }: Props) {
         />
       )}
       {topic && <StructuredData value={quizTopicStructuredData(locale, topic)}/>}
-      <Link className={`back-link${quizPage ? " quiz-back-link" : ""}`} href={topic ? `/${locale}/quiz` : `/${locale}`}>
-        <ChevronLeft size={17} />
-        {topic ? kt(locale).quizName : m.back}
-      </Link>
+      {quizPage ? <div className="quiz-page-topline">{backLink}<span className="game-date">{modeLabel}</span></div> : backLink}
       {quizPage ? <header className="quiz-page-heading">
         <h1>{topic?.title[locale] ?? gameName(gameFamily(game), locale)}</h1>
         <p>{topic?.description[locale] ?? seoCopy(locale).games.quiz.intro}</p>
@@ -208,20 +210,12 @@ export default async function GamePage({ params }: Props) {
         <div>
           <span className="eyebrow">
             {m[meta.category]} ·{" "}
-            {practice
-              ? rt(locale).practice
-              : archived
-                ? m.archiveGame
-                : pg(locale).daily}
+            {modeLabel}
           </span>
           <h1>{gameName(gameFamily(game), locale)}</h1>
         </div>
         <span className="game-date">
-          {practice
-            ? rt(locale).practice
-            : archived
-              ? m.archiveGame
-              : pg(locale).daily}
+          {modeLabel}
           {!practice && <small>{dateLabel(date, locale)}</small>}
         </span>
       </div>}
