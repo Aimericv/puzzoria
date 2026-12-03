@@ -7,6 +7,7 @@ import { ligue1Champions } from "./data/ligue-1-champions.v1";
 import { premierLeagueClubs, southAmericanCapitals } from "./data/premier-league-south-america.v1";
 import { europaLeagueWinners, worldCupTopScorers } from "./data/football-honours-2026.v1";
 import { copaAmericaWinners, southAmericaFlags } from "./data/copa-america.v1";
+import { bundesligaClubs, southeastAsianCapitals } from "./data/bundesliga-southeast-asia.v1";
 import { seededRandom, shuffled } from "../random";
 import type { ClubSpell, KnowledgeChallenge, QuizItem } from "../knowledge-types";
 import { normalizeAnswer } from "../knowledge-types";
@@ -19,6 +20,8 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "bundesliga-clubs-2026-27": bundesligaClubs,
+  "capitals-southeast-asia": southeastAsianCapitals,
   "copa-america-winners": copaAmericaWinners,
   "flags-south-america": southAmericaFlags,
   "world-cup-top-scorers": worldCupTopScorers,

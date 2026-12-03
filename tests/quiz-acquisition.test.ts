@@ -25,7 +25,7 @@ const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(36);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(38);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);
@@ -170,6 +170,28 @@ it("contains each South American flag once with distinct seeded order and transl
   expect(replayKnowledge(c, ["Bresil","Equateur","Peru","Guyana","Guyane française"].map(value=>({kind:"answer",value}))).found).toHaveLength(4);
   expect(replayKnowledge(c, c.items.map(item => ({kind:"answer",value:item.answer})))).toMatchObject({completed:true,success:true,score:1000});
   expect(JSON.stringify(publicChallenge(c))).not.toMatch(/"(?:answer|aliases)"/);
+ }
+});
+it("uses the 18 current Bundesliga grounds and separates Southeast Asian capitals from government seats", () => {
+ const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
+ const clubs = ["FC Augsburg","1. FC Union Berlin","SV Werder Bremen","Borussia Dortmund","SV Elversberg","Eintracht Frankfurt","SC Freiburg","Hamburger SV","TSG Hoffenheim","1. FC Köln","RB Leipzig","Bayer 04 Leverkusen","1. FSV Mainz 05","Borussia Mönchengladbach","FC Bayern München","SC Paderborn 07","FC Schalke 04","VfB Stuttgart"];
+ const cities = ["Bandar Seri Begawan","Phnom Penh","Yakarta","Vientiane","Kuala Lumpur","Naypyidaw","Maynila","Singapur","Krung Thep","Dili","Ha Noi"];
+ for (const locale of locales) {
+  const league = generateKnowledge("quiz", locale, date, "seed", "bundesliga-clubs-2026-27") as QuizChallenge;
+  expect(league.items.map(item => item.answer)).toEqual(clubs);
+  expect(league.items.find(item => item.answer === "TSG Hoffenheim")?.prompt).toBe("Sinsheim · SNP Arena");
+  expect(league.items.find(item => item.answer === "FC Schalke 04")?.prompt).toBe("Gelsenkirchen · VELTINS-Arena");
+  expect(replayKnowledge(league, answers(["Borussia","Hertha Berlin","Wolfsburg","Heidenheim"])).found).toHaveLength(0);
+  expect(replayKnowledge(league, answers(["BVB","HSV","S04","Bayern Muenchen","Paderborn"])).found).toHaveLength(5);
+  const geography = generateKnowledge("quiz", locale, date, "seed", "capitals-southeast-asia") as QuizChallenge;
+  expect(geography.items).toHaveLength(11);
+  expect(replayKnowledge(geography, answers(["Putrajaya","Nusantara","Yangon","Ho Chi Minh City"])).found).toHaveLength(0);
+  expect(replayKnowledge(geography, answers(cities))).toMatchObject({completed:true,success:true,score:1000});
+  for (const quiz of [league, geography]) {
+   expect(quiz.cohortKey).toBe(`quiz:${quiz.topic}:v1:${locale}`);
+   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+   expect(replayKnowledge(quiz, answers(quiz.items.map(item => item.answer)))).toMatchObject({completed:true,success:true,score:1000});
+  }
  }
 });
 it("covers 195 unique countries, explicit regional conventions, all states/capitals and common spelling aliases",()=>{
