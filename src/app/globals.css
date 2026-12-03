@@ -3191,6 +3191,8 @@ tr:last-child td {
 .knowledge-flag-grid .knowledge-clue, .knowledge-flag-grid .knowledge-clue img { width: 100%; }
 .knowledge-flag-grid .knowledge-clue img { display: block; height: auto; max-width: 144px; margin-inline: auto; border: 1px solid var(--line); border-radius: 4px; }
 .knowledge-flag-grid .knowledge-answer-row > svg { position: absolute; inset: 5px 5px auto auto; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--surface); }
+.knowledge-answer-form [data-active-quiz-clue] img { display: inline-block; vertical-align: middle; width: 64px; height: auto; margin-inline-start: 10px; border: 1px solid var(--line); border-radius: 4px; }
+.knowledge-duel-answers dt img { display: block; width: 64px; height: auto; border: 1px solid var(--line); border-radius: 4px; }
 .quiz-flag-review { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 9px; text-align: left; }
 .quiz-flag-review summary { font-weight: 750; cursor: pointer; }
 .quiz-flag-review ul { margin: 10px 0 0; padding-inline-start: 20px; font-size: .9rem; }

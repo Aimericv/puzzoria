@@ -19,6 +19,7 @@ import type { Challenge, WordChallenge } from "../src/lib/types";
 import { dictionaries, normalizeWord } from "../src/lib/word";
 import { directions, slide } from "../src/lib/tile2048";
 import { eraseAccountRows } from "../scripts/account-erasure.mjs";
+import { editionAnswer } from "../src/lib/quiz-edition";
 const who = (i: number) => ({
   user: null,
   guestId: `live-guest-${i}`,
@@ -38,8 +39,8 @@ afterEach(() => {
 function tick(ms: number) {
   vi.setSystemTime(Date.now() + ms);
 }
-function match(game: LiveGame) {
-  const r = createLive({ game, locale: "fr" }, who(0));
+function match(game: LiveGame, category?: string) {
+  const r = createLive({ game, locale: "fr", category }, who(0));
   liveAction(r.code, who(1), { action: "join", name: "Ami" });
   if (game === "guess") {
     liveAction(r.code, who(0), { action: "secret", value: 73 });
@@ -91,6 +92,27 @@ it.each(liveGames)(
     );
   },
 );
+it.each([
+  { topic: "flags-europe", prompt: "13", answer: "France", wrong: "Pologne" },
+  { topic: "french-departments-by-number", prompt: "2A", answer: "Corse-du-Sud", wrong: "Haute-Corse" },
+])("keeps selected answers private until the $topic duel ends", ({topic, prompt, answer, wrong}) => {
+  const round = match("quiz", topic);
+  const quiz = round.challenge;
+  if (quiz?.kind !== "quiz") throw new Error("Quiz was not released to its players");
+  const id = quiz.items.find(item => item.prompt === prompt)!.id;
+  const submit = (sequence: number, value: string) => submitLive(round.code, who(0), {
+    sequence, step: {kind:"answer", value:editionAnswer(id, value)},
+  });
+  expect(submit(0, wrong).state.found).toHaveLength(0);
+  expect(submit(1, answer).state.found).toHaveLength(1);
+  expect(readLive(round.code, who(1), true).quizAnswers).toBeUndefined();
+  submitLive(round.code, who(0), {sequence:2, step:{kind:"finish"}});
+  expect(readLive(round.code, who(0)).quizAnswers).toBeUndefined();
+  submitLive(round.code, who(1), {sequence:0, step:{kind:"finish"}});
+  const completed = readLive(round.code, who(1));
+  expect(completed.quizAnswers).toContainEqual({prompt, answer});
+  expect(completed.winner).toBe(0);
+});
 it("hides the puzzle and refuses proof submission before the common start", () => {
   const r = createLive({ game: "word", locale: "fr" }, who(0));
   expect(() => liveRun(r.code, who(0))).toThrow("notStarted");

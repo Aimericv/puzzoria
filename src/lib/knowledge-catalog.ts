@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "flags-europe",
+    slug: languages("european-flags-quiz", "quiz-drapeaux-europe", "quiz-banderas-europa", "flaggen-europas-quiz"),
+    title: languages("Flags of Europe Quiz: All 44 Countries", "Quiz des 44 drapeaux d’Europe", "Quiz de las 44 banderas de Europa", "Flaggen Europas: Quiz zu allen 44 Ländern"),
+    description: languages(
+      "Identify 44 European countries by their flags in six minutes. Type the country names and learn to tell similar flags apart in the review.",
+      "Reconnais les 44 drapeaux d’Europe en six minutes. Saisis les noms des pays, puis apprends à distinguer les drapeaux qui se ressemblent.",
+      "Identifica las banderas de 44 países europeos en seis minutos. Escribe el nombre del país y repasa las banderas que se parecen.",
+      "Erkenne 44 europäische Länder in sechs Minuten an ihren Flaggen. Tippe die Ländernamen ein und lerne, ähnliche Flaggen zu unterscheiden.",
+    ),
+    scope: languages(
+      "The same 44 states as our Europe map, based on the UN M49 classification. Includes the United Kingdom, Russia and Vatican City. The EU flag and flags of territories are outside this set.",
+      "Les mêmes 44 États que sur notre carte d’Europe, selon la classification M49 de l’ONU. Royaume-Uni, Russie et Vatican inclus. Le drapeau de l’UE et ceux des territoires sont hors de ce périmètre.",
+      "Los mismos 44 Estados que en nuestro mapa de Europa, según M49 de la ONU. Incluye Reino Unido, Rusia y Ciudad del Vaticano. Quedan fuera la bandera de la UE y las de los territorios.",
+      "Dieselben 44 Staaten wie im Europa-Kartenquiz nach UN M49, mit dem Vereinigten Königreich, Russland und der Vatikanstadt. EU-Flagge und Gebietsflaggen gehören nicht dazu.",
+    ),
+    emoji: "🚩", count: 44, seconds: 360, category: geography,
+  },
+  {
+    id: "french-departments-by-number",
+    slug: languages("french-department-numbers-quiz", "quiz-departements-francais-par-numero", "quiz-departamentos-franceses-por-numero", "franzoesische-departements-nummern-quiz"),
+    title: languages("French Department Numbers Quiz: All 101", "Quiz des 101 départements français par numéro", "Quiz de los 101 departamentos franceses por número", "Frankreich-Quiz: Alle 101 Départements nach Nummer"),
+    description: languages(
+      "Name all 101 French departments from their official codes in ten minutes. Includes Corsica (2A and 2B) and all five overseas departments.",
+      "Retrouve les 101 départements français à partir de leur numéro en dix minutes. La Corse (2A et 2B) et les cinq départements d’outre-mer sont inclus.",
+      "Nombra los 101 departamentos de Francia a partir de sus códigos oficiales en diez minutos. Incluye Córcega (2A y 2B) y los cinco de ultramar.",
+      "Errate alle 101 französischen Départements in zehn Minuten anhand ihres amtlichen Codes. Mit Korsika (2A und 2B) und den fünf Übersee-Départements.",
+    ),
+    scope: languages(
+      "The 101 department codes in the 2026 Insee geographical register: 96 in metropolitan France and five overseas. The clue asks for the department name, and accents and hyphens are optional.",
+      "Les 101 codes départementaux du Code officiel géographique 2026 de l’Insee : 96 en métropole et cinq outre-mer. Saisis le nom du département. Accents et tirets sont facultatifs.",
+      "Los 101 códigos de departamento del registro geográfico de 2026 del Insee: 96 en la Francia metropolitana y cinco de ultramar. Escribe el nombre del departamento. Las tildes y los guiones son opcionales.",
+      "Die 101 Codes aus dem geografischen Verzeichnis 2026 des Insee: 96 in Metropolitanfrankreich und fünf in Übersee. Gesucht ist der Name des Départements. Akzente und Bindestriche sind optional.",
+    ),
+    emoji: "🇫🇷", count: 101, seconds: 600, category: geography,
+  },
+  {
     id: "world-capitals",
     slug: languages("world-capitals-quiz", "quiz-capitales-du-monde", "quiz-capitales-del-mundo", "hauptstaedte-der-welt-quiz"),
     title: languages("World Capitals Quiz: 195 Countries", "Quiz des capitales du monde : 195 pays", "Quiz de capitales del mundo: 195 países", "Hauptstädte der Welt: Quiz mit 195 Ländern"),

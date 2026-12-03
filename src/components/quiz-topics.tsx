@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/types";
 import { relatedQuizTopics, themeForTopic, quizThemePath } from "@/lib/quiz-themes";
 
 // Keep the newest published releases first, independently of catalogue grouping.
-const recentQuizIds = ["world-capitals", "periodic-table-elements", "bundesliga-clubs-2026-27", "capitals-southeast-asia"];
+const recentQuizIds = ["flags-europe", "french-departments-by-number", "world-capitals", "periodic-table-elements"];
 const recentCopy = {
   en: { title: "New quizzes", catalogue: "See all quizzes" },
   fr: { title: "Nouveaux quiz", catalogue: "Voir tous les quiz" },

@@ -5,6 +5,46 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "flags-europe": {
+    method: l(
+      "First check the direction of the stripes or cross. Where several flags share the same colours, look for a shield, a star or a different shade of blue. The review describes six groups of flags that are easy to mix up.",
+      "Repère d’abord le sens des bandes ou la position de la croix. Quand les couleurs se ressemblent, cherche un écusson, une étoile ou une nuance de bleu. Le corrigé explique six groupes de drapeaux faciles à confondre.",
+      "Fíjate primero en la dirección de las franjas o la posición de la cruz. Si coinciden los colores, busca un escudo, una estrella o un tono de azul distinto. El repaso explica seis grupos que suelen confundirse.",
+      "Achte zuerst auf Streifenrichtung und Kreuzposition. Bei ähnlichen Farben helfen Wappen, Sterne oder der Blauton. Die Auflösung erklärt sechs Gruppen leicht verwechselbarer Flaggen.",
+    ),
+    pitfall: l(
+      "The quiz follows the same geographical scope as the Europe map. UN M49 places Cyprus and Türkiye in Western Asia. Recognise the selected flag, then type the country before moving on.",
+      "Le quiz suit le même périmètre que la carte d’Europe. L’ONU classe Chypre et la Turquie en Asie occidentale selon M49. Observe le drapeau sélectionné, puis saisis son pays avant de passer au suivant.",
+      "El quiz sigue el mismo criterio geográfico que el mapa de Europa. En M49, Chipre y Turquía se clasifican en Asia occidental. Mira la bandera seleccionada y escribe su país antes de pasar a otra.",
+      "Es gilt derselbe geografische Umfang wie bei der Europakarte. Zypern und die Türkei liegen laut UN M49 in Westasien. Sieh dir die ausgewählte Flagge an und tippe das Land ein.",
+    ),
+    sources: [
+      un,
+      { name: "Flag Icons · SVG artwork and MIT licence", url: "https://github.com/lipis/flag-icons/tree/v7.5.0" },
+      { name: "Slovenian government · National symbols", url: "https://www.gov.si/en/topics/national-symbols/" },
+      { name: "President of Slovakia · Symbols", url: "https://www.prezident.sk/en/symbols-and-currency/" },
+      { name: "Luxembourg government · The national flag", url: "https://sip.gouvernement.lu/dam-assets/publications/brochure-livre/minist-etat/sip/brochure/a-propos/A_propos_Symboles/A_propos_Symboles_de_l_Etat_et_de_la_nation.pdf#page=4" },
+    ],
+  },
+  "french-departments-by-number": {
+    method: l(
+      "Start with the codes you know from addresses or road signs. Skip any code you are unsure of and revisit it later. The complete review pairs each code with the official French name.",
+      "Commence par les numéros que tu connais grâce aux adresses ou aux panneaux. Passe ceux qui te bloquent pour y revenir plus tard. Le corrigé associe chaque numéro au nom officiel du département.",
+      "Empieza por los códigos que recuerdes de direcciones o señales. Salta los difíciles y vuelve a ellos después. La corrección muestra el nombre oficial francés de cada código.",
+      "Beginne mit Codes, die du von Adressen oder Schildern kennst. Schwierige Codes kannst du überspringen. In der Auflösung steht der amtliche französische Name zu jedem Code.",
+    ),
+    pitfall: l(
+      "Corsica has two department codes: 2A for Corse-du-Sud and 2B for Haute-Corse. The five overseas codes are 971, 972, 973, 974 and 976. The department code for Mayotte is 976; 976R refers to the territorial authority.",
+      "La Corse compte deux codes : 2A pour la Corse-du-Sud et 2B pour la Haute-Corse. Les cinq codes d’outre-mer sont 971, 972, 973, 974 et 976. À Mayotte, 976 est le code du département et 976R celui de la collectivité.",
+      "Córcega tiene dos códigos: 2A para Corse-du-Sud y 2B para Haute-Corse. Los cinco códigos de ultramar son 971, 972, 973, 974 y 976. 976 identifica al departamento de Mayotte; 976R corresponde a la colectividad territorial.",
+      "Korsika hat zwei Codes: 2A für Corse-du-Sud und 2B für Haute-Corse. Die Übersee-Codes sind 971, 972, 973, 974 und 976. Mayotte hat als Département den Code 976, die Gebietskörperschaft den Code 976R.",
+    ),
+    sources: [
+      { name: "Insee · Code officiel géographique 2026", url: "https://www.insee.fr/fr/information/8740222" },
+      { name: "Insee · 101 départements", url: "https://www.insee.fr/fr/metadonnees/definition/c1696" },
+      { name: "Insee · Département de Mayotte (976)", url: "https://www.insee.fr/fr/metadonnees/geographie/departement/976-mayotte" },
+    ],
+  },
   "world-capitals": {
     method: l(
       "Enter the cities you know first, whatever their place in the list. When you get stuck, go continent by continent. After the round, use the country next to each missed city to practise the pair.",
