@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { quizTopics, quizTopicPath } from "@/lib/knowledge-catalog";
-import { quizSelectionCopy } from "@/lib/quiz-edition";
 import { kt } from "@/lib/knowledge-i18n";
 import { quizTopicStructuredData } from "@/lib/knowledge-seo";
 import { QuizTopics } from "@/components/quiz-topics";
@@ -171,6 +170,8 @@ export default async function GamePage({ params }: Props) {
   const { locale, game, date, difficulty, archived, practice } = r,
     m = t(locale),
     meta = registry[game];
+  const topic = r.quizCategory ? quizTopics.find(t => t.id === r.quizCategory) : undefined;
+  const quizPage = game === "quiz";
   if (game === "rareword" && practice) permanentRedirect(gamePath(locale,"rareword"));
   const challenge = practice
     ? null
@@ -192,12 +193,15 @@ export default async function GamePage({ params }: Props) {
           )}
         />
       )}
-      {r.quizCategory && <StructuredData value={quizTopicStructuredData(locale,quizTopics.find(t=>t.id===r.quizCategory)!)}/>}
-      <Link className="back-link" href={`/${locale}`}>
+      {topic && <StructuredData value={quizTopicStructuredData(locale, topic)}/>}
+      <Link className={`back-link${quizPage ? " quiz-back-link" : ""}`} href={topic ? `/${locale}/quiz` : `/${locale}`}>
         <ChevronLeft size={17} />
-        {m.back}
+        {topic ? kt(locale).quizName : m.back}
       </Link>
-      <div className={`game-heading ${gameFamily(game)}`}>
+      {quizPage ? <header className="quiz-page-heading">
+        <h1>{topic?.title[locale] ?? gameName(gameFamily(game), locale)}</h1>
+        <p>{topic?.description[locale] ?? seoCopy(locale).games.quiz.intro}</p>
+      </header> : <div className={`game-heading ${gameFamily(game)}`}>
         <div className="game-heading-icon">
           <GameIcon game={game} size={27} />
         </div>
@@ -210,7 +214,7 @@ export default async function GamePage({ params }: Props) {
                 ? m.archiveGame
                 : pg(locale).daily}
           </span>
-          <h1>{r.quizCategory ? quizTopics.find(t=>t.id===r.quizCategory)!.title[locale] : gameName(gameFamily(game), locale)}</h1>
+          <h1>{gameName(gameFamily(game), locale)}</h1>
         </div>
         <span className="game-date">
           {practice
@@ -220,7 +224,7 @@ export default async function GamePage({ params }: Props) {
               : pg(locale).daily}
           {!practice && <small>{dateLabel(date, locale)}</small>}
         </span>
-      </div>
+      </div>}
       {!practice && !archived && game !== "word" && game !== "rareword" && game !== "football" && (
         <p className="daily-challenge-notice" data-daily-challenge>
           {pg(locale).dailyHelp}
@@ -277,7 +281,7 @@ export default async function GamePage({ params }: Props) {
           </Link>
         </nav>
       )}
-      <p className="mode-intro">
+      {!quizPage && <p className="mode-intro">
         {practice
           ? hasDaily(game)
             ? rt(locale).practiceIntro
@@ -285,10 +289,9 @@ export default async function GamePage({ params }: Props) {
           : archived
             ? rt(locale).dailyIntro
             : dailyGoal(game, locale)}
-      </p>
-      <p className="game-intro">{r.quizCategory ? quizTopics.find(t=>t.id===r.quizCategory)!.format === "map" ? mapCopy(locale).intro : quizTopics.find(t=>t.id===r.quizCategory)!.description[locale]+" "+kt(locale).topicIntro.replace("{n}",String(quizTopics.find(t=>t.id===r.quizCategory)!.count)).replace("{seconds}",String(quizTopics.find(t=>t.id===r.quizCategory)!.seconds)) : seoCopy(locale).games[game].intro}</p>
-      {r.quizCategory&&quizTopics.find(t=>t.id===r.quizCategory)?.scope&&<p className="quiz-scope" data-quiz-scope>{quizTopics.find(t=>t.id===r.quizCategory)!.scope![locale]}</p>}
-      {(game === "quiz" || game === "football") && <QuizThemeNav locale={locale}/>}
+      </p>}
+      {!quizPage && <p className="game-intro">{seoCopy(locale).games[game].intro}</p>}
+      {game === "football" && <QuizThemeNav locale={locale}/>}
       {((game === "sudoku" && (practice || archived && dailyDifficulties(game, date).length > 1)) || game === "mines" || game === "guess") && (
         <nav className="difficulty-nav" aria-label={m.difficulty}>
           {difficulties.map((d) => (
@@ -306,7 +309,7 @@ export default async function GamePage({ params }: Props) {
           ))}
         </nav>
       )}
-      <div className={`game-layout${game === "quiz" || game === "football" ? " game-layout-knowledge" : ""}`}>
+      <div className={`game-layout${quizPage ? ` game-layout-quiz${topic ? " quiz-topic-page" : ""}` : game === "football" ? " game-layout-knowledge" : ""}`}>
         <section className={`play-surface ${game}`}>
           {practice ? (
             <PracticePlayer
@@ -329,13 +332,13 @@ export default async function GamePage({ params }: Props) {
             challenge && <GamePlayer challenge={challenge} locale={locale} />
           )}
         </section>
-        <aside className="game-sidebar">
+        {!quizPage && <aside className="game-sidebar">
           <section className="rules-panel">
             <h2>
               <Info size={17} />
               {m.howTo}
             </h2>
-            <p>{quizSelectionCopy(r.quizCategory)?.ready[locale] ?? (r.quizCategory&&quizTopics.find(t=>t.id===r.quizCategory)?.format === "map" ? mapCopy(locale).ready : m[meta.rules])}</p>
+            <p>{m[meta.rules]}</p>
             {(game === "word" || game === "rareword") && (
               <div className="word-legend">
                 <span className="correct">A</span>
@@ -387,9 +390,14 @@ export default async function GamePage({ params }: Props) {
               {m.viewArchive}
             </Link>
           )}
-        </aside>
+        </aside>}
       </div>
-      {game === "quiz" && <QuizTopics locale={locale} selected={r.quizCategory}/>}
+      {quizPage && <>
+        {topic?.scope && <p className="quiz-page-scope" data-quiz-scope>{topic.scope[locale]}</p>}
+        {topic?.format === "map" && <p className="quiz-page-scope">{mapCopy(locale).intro}</p>}
+        <QuizThemeNav locale={locale}/>
+        <QuizTopics locale={locale} selected={r.quizCategory}/>
+      </>}
       {r.quizCategory && <QuizEditorial locale={locale} topicId={r.quizCategory}/>}
       {(!r.quizCategory || !quizEditorial[r.quizCategory]) && <GameGuide locale={locale} game={game} />}
     </>
