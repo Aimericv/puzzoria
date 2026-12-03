@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { quizTopics, quizTopicPath } from "@/lib/knowledge-catalog";
-import { editionCopy } from "@/lib/quiz-edition";
+import { quizSelectionCopy } from "@/lib/quiz-edition";
 import { kt } from "@/lib/knowledge-i18n";
 import { quizTopicStructuredData } from "@/lib/knowledge-seo";
 import { QuizTopics } from "@/components/quiz-topics";
@@ -335,7 +335,7 @@ export default async function GamePage({ params }: Props) {
               <Info size={17} />
               {m.howTo}
             </h2>
-            <p>{r.quizCategory === "copa-america-winners" ? editionCopy.ready[locale] : r.quizCategory&&quizTopics.find(t=>t.id===r.quizCategory)?.format === "map" ? mapCopy(locale).ready : m[meta.rules]}</p>
+            <p>{quizSelectionCopy(r.quizCategory)?.ready[locale] ?? (r.quizCategory&&quizTopics.find(t=>t.id===r.quizCategory)?.format === "map" ? mapCopy(locale).ready : m[meta.rules])}</p>
             {(game === "word" || game === "rareword") && (
               <div className="word-legend">
                 <span className="correct">A</span>

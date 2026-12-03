@@ -10,6 +10,9 @@ import { copaAmericaWinners, southAmericaFlags } from "./data/copa-america.v1";
 import { bundesligaClubs, southeastAsianCapitals } from "./data/bundesliga-southeast-asia.v1";
 import { worldCapitals } from "./data/world-capitals.v1";
 import { periodicTableElements } from "./data/periodic-table.v1";
+import { europeFlags } from "./data/europe-flags.v1";
+import { frenchDepartments } from "./data/french-departments.v1";
+import { editionAnswer, quizSelectionCopy } from "../quiz-edition";
 import { seededRandom, shuffled } from "../random";
 import type { ClubSpell, KnowledgeChallenge, QuizItem } from "../knowledge-types";
 import { normalizeAnswer } from "../knowledge-types";
@@ -22,6 +25,8 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "flags-europe": europeFlags,
+  "french-departments-by-number": frenchDepartments,
   "world-capitals": worldCapitals,
   "periodic-table-elements": periodicTableElements,
   "bundesliga-clubs-2026-27": bundesligaClubs,
@@ -142,8 +147,18 @@ export function generateKnowledge(game: "quiz" | "football", locale: Locale, dat
     return { ...base, kind: game, topic: topic.id, title: topic.title[locale], seconds: topic.seconds, items, format: "map", mapId: "europe-v1", cohortKey: `quiz:${topic.id}:v1:${locale}` };
   }
   const rows = contents[topic.id];
-  const deck = topic.id === "flags-south-america" ? shuffled(rows, random) : rows;
-  const items: QuizItem[] = deck.map((r,i) => ({ id:String(i), prompt:r.prompt[locale], answer:r.answer[locale], aliases:[...Object.values(r.answer), ...(r.aliases ?? [])] }));
+  const deck = topic.id === "flags-south-america" || topic.id === "flags-europe" ? shuffled(rows, random) : rows;
+  // Copa América stores pre-scoped v1 answers. Scope new decks after assigning their row IDs.
+  const scopeAnswers = topic.id !== "copa-america-winners" && quizSelectionCopy(topic.id);
+  const items: QuizItem[] = deck.map((row, index) => {
+    const id = String(index);
+    const aliases = [...Object.values(row.answer), ...(row.aliases ?? [])];
+    return {
+      id, prompt: row.prompt[locale],
+      answer: scopeAnswers ? editionAnswer(id, row.answer[locale]) : row.answer[locale],
+      aliases: scopeAnswers ? aliases.map(alias => editionAnswer(id, alias)) : aliases,
+    };
+  });
   return { ...base, kind:game, topic:topic.id, title:topic.title[locale], seconds:topic.seconds, items, cohortKey:`quiz:${topic.id}:v1:${locale}` };
 }
 

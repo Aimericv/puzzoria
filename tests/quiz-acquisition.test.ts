@@ -1,5 +1,6 @@
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import {createHash,randomUUID} from "node:crypto";
+import {readFileSync, readdirSync} from "node:fs";
 import {renderToStaticMarkup} from "react-dom/server";
 import {NextRequest} from "next/server";
 import {expandedQuizTopics} from "../src/lib/quiz-expansion";
@@ -24,6 +25,38 @@ const date="2026-11-03",now=new Date(date+"T12:00:00Z");
 const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
+it("matches 44 local European flags and all 101 official department codes to their selected clues", () => {
+ const flagsDir = new URL("../public/flags/europe/", import.meta.url);
+ const assets = readdirSync(flagsDir).filter(file => file.endsWith(".svg")).sort();
+ expect(assets).toHaveLength(44);
+ expect(new Set(assets.map(file => createHash("sha256").update(readFileSync(new URL(file, flagsDir))).digest("hex"))).size).toBe(44);
+ const answer = (id: string, value: string) => ({ kind:"answer" as const, value:editionAnswer(id, value) });
+ for (const locale of locales) {
+  const flags = generateKnowledge("quiz", locale, date, "seed", "flags-europe") as QuizChallenge;
+  const retry = generateKnowledge("quiz", locale, date, "another-seed", "flags-europe") as QuizChallenge;
+  const departments = generateKnowledge("quiz", locale, date, "seed", "french-departments-by-number") as QuizChallenge;
+  expect(flags.items.map(({prompt}) => `${prompt}.svg`).sort()).toEqual(assets);
+  expect(flags.items.map(({prompt}) => prompt)).not.toEqual(retry.items.map(({prompt}) => prompt));
+  const france = flags.items.find(item => item.prompt === "13")!;
+  const poland = flags.items.find(item => item.prompt === "24")!;
+  expect(replayKnowledge(flags, [answer(france.id, "Pologne"), answer(poland.id,"France"), {kind:"answer", value:"France"}]).found).toHaveLength(0);
+  expect(replayKnowledge(flags, [answer(france.id,"Frankreich"), answer(poland.id,"Polonia")]).found).toHaveLength(2);
+  const byCode = new Map(departments.items.map(item => [item.prompt, item]));
+  const expectedCodes = [...Array.from({ length: 95 }, (_, i) => String(i+1).padStart(2,"0")).filter(code => code !== "20"), "2A", "2B", "971", "972", "973", "974", "976"];
+  expect([...byCode.keys()].sort()).toEqual(expectedCodes.sort());
+  expect(replayKnowledge(departments, [answer(byCode.get("2A")!.id, "Haute-Corse"), answer(byCode.get("976")!.id, "Mamoudzou")]).found).toHaveLength(0);
+  for (const [code, name] of [["2A","Corse du Sud"],["2B","Haute Corse"],["69","Rhone"],["971","Guadeloupe"],["972","Martinica"],["973","French Guiana"],["974","Reunion"],["976","Mayotte"]]) {
+   expect(replayKnowledge(departments, [answer(byCode.get(code)!.id, name)]).found).toHaveLength(1);
+  }
+  for (const quiz of [flags, departments]) {
+   const perfect = replayKnowledge(quiz, quiz.items.map(({id, answer: value}) => answer(id, editionWinner(value))));
+   expect(perfect).toMatchObject({success:true, completed:true, score:1000});
+   expect(perfect.reveal).toHaveLength(quiz.items.length);
+   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+  }
+ }
+});
+
 it("keeps all 195 world capitals and all 118 elements playable in each language, with distinct editions and scoped answers", () => {
  for (const locale of locales) {
   const geography = generateKnowledge("quiz", locale, date, "seed", "world-capitals") as QuizChallenge;
@@ -48,7 +81,7 @@ it("keeps all 195 world capitals and all 118 elements playable in each language,
 });
 
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(40);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(42);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Users, Copy, Zap, Goal } from "lucide-react";
 import { kt } from "@/lib/knowledge-i18n";
+import { EuropeFlag, EuropeFlagReview } from "./europe-flags";
 import { quizTopics } from "@/lib/knowledge-catalog";
 import { gameName } from "@/lib/registry";
 import { gamePath, t } from "@/lib/i18n";
@@ -731,7 +732,7 @@ export function LiveRoom({ locale, code }: { locale: Locale; code: string }) {
                     </button>
                   }
                   shareLines={liveShareLines(room, locale, title)}
-                  revealContent={room.footballAnswer ? <div className="football-reveal"><Goal size={27}/><strong>{room.footballAnswer}</strong><details><summary>{kt(locale).source}</summary><ul>{room.footballSources?.map((source,i)=><li key={source}><a href={source} target="_blank" rel="noopener noreferrer">{kt(locale).source} {i+1} · {new URL(source).hostname}</a></li>)}</ul></details></div> : room.quizAnswers ? <details className="knowledge-duel-answers"><summary>{kt(locale).solution}</summary><dl>{room.quizAnswers.map((item,i)=><div key={i}><dt>{item.prompt}</dt><dd>{item.answer}</dd></div>)}</dl></details> : undefined}
+                  revealContent={room.footballAnswer ? <div className="football-reveal"><Goal size={27}/><strong>{room.footballAnswer}</strong><details><summary>{kt(locale).source}</summary><ul>{room.footballSources?.map((source,i)=><li key={source}><a href={source} target="_blank" rel="noopener noreferrer">{kt(locale).source} {i+1} · {new URL(source).hostname}</a></li>)}</ul></details></div> : room.quizAnswers ? <details className="knowledge-duel-answers"><summary>{kt(locale).solution}</summary><dl>{room.quizAnswers.map((item,i)=><div key={i}><dt>{room.challenge?.kind === "quiz" && room.challenge.topic === "flags-europe" ? <EuropeFlag image={item.prompt} locale={locale}/> : item.prompt}</dt><dd>{item.answer}</dd></div>)}</dl>{room.challenge?.kind === "quiz" && room.challenge.topic === "flags-europe"&&<EuropeFlagReview locale={locale}/>}</details> : undefined}
                   comparisonContent={
                     <>
                       <h3>
