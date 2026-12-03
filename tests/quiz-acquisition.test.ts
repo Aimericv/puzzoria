@@ -25,6 +25,31 @@ const date="2026-11-03",now=new Date(date+"T12:00:00Z");
 const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
+it("separates all eleven surface neighbours of France and all completed or announced World Cup roles", () => {
+ for (const locale of locales) {
+  const borders = generateKnowledge("quiz", locale, date, "seed", "countries-bordering-france") as QuizChallenge;
+  const hosts = generateKnowledge("quiz", locale, date, "seed", "world-cup-hosts-by-edition") as QuizChallenge;
+  const guess = (value:string) => ({kind:"answer" as const, value});
+  expect(borders.items).toHaveLength(11);
+  expect(borders.items.filter(i => /Oyapock|Maroni/.test(i.prompt))).toHaveLength(2);
+  expect(replayKnowledge(borders, ["Bresil", "Surinam", "Sint Maarten"].map(guess)).found).toHaveLength(3);
+  expect(replayKnowledge(borders, ["Guyane", "Saint-Martin", "Royaume-Uni"].map(guess)).found).toHaveLength(0);
+  expect(hosts.items).toHaveLength(33);
+  const byYear = (year:string) => hosts.items.filter(i => i.prompt.startsWith(year));
+  expect(new Set(hosts.items.slice(0,26).map(i => i.prompt.slice(0,4))).size).toBe(23);
+  expect(hosts.items.slice(26).every(i => /Upcoming|À venir|Próximo|Geplant/.test(i.prompt))).toBe(true);
+  expect(["2002","2026","2030","2034"].map(year => byYear(year).length)).toEqual([2,3,6,1]);
+  expect(byYear("2030").filter(i => /Centenary match|Match du centenaire|Partido del centenario|Jubiläumsspiel/.test(i.prompt))).toHaveLength(3);
+  const forYear = (year:string, value:string, index=0) => guess(editionAnswer(byYear(year)[index].id,value));
+  expect(replayKnowledge(hosts, [forYear("2002","Japan"), forYear("2026","Mexique"), forYear("1974","DDR"), forYear("2006","West Germany"), forYear("1966","UK"), guess("Mexico")]).found).toHaveLength(0);
+  expect(replayKnowledge(hosts, [forYear("2002","Korea Republic"),forYear("2002","Japan",1),forYear("1970","Mexico"),forYear("1986","Mexico"),forYear("2026","Mexico",1),forYear("1974","RFA"),forYear("2030","Uruguay",3),forYear("2034","Saudi Arabia")]).found).toHaveLength(8);
+  for(const quiz of [borders,hosts]) {
+   expect(replayKnowledge(quiz, quiz.items.map(({answer}) => guess(answer)))).toMatchObject({success:true,score:1000});
+   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+  }
+ }
+});
+
 it("matches 44 local European flags and all 101 official department codes to their selected clues", () => {
  const flagsDir = new URL("../public/flags/europe/", import.meta.url);
  const assets = readdirSync(flagsDir).filter(file => file.endsWith(".svg")).sort();
@@ -81,7 +106,7 @@ it("keeps all 195 world capitals and all 118 elements playable in each language,
 });
 
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(42);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(44);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);

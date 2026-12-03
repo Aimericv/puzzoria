@@ -30,7 +30,18 @@ const departmentCopy = {
   next: languages("Next code", "Numéro suivant", "Siguiente código", "Nächster Code"),
 };
 
+const hostsCopy = {
+  ready: languages(
+    "Name the host country for the selected year or clue. Co-hosts have individual rows. Future editions show their confirmed status and role.",
+    "Saisis le pays qui correspond à l’année ou à l’indice sélectionné. Chaque coorganisateur a sa ligne. Les éditions à venir précisent le rôle du pays.",
+    "Escribe el país correspondiente al año o a la pista seleccionada. Cada coanfitrión tiene su fila. Las ediciones futuras indican la función del país.",
+    "Nenne das Gastgeberland zum gewählten Jahr oder Hinweis. Mitgastgeber haben eigene Zeilen. Künftige Ausgaben zeigen die Rolle des Landes.",
+  ),
+  next: languages("Next clue", "Indice suivant", "Siguiente pista", "Nächster Hinweis"),
+};
+
 export function quizSelectionCopy(topic?: string) {
+  if (topic === "world-cup-hosts-by-edition") return hostsCopy;
   if (topic === "copa-america-winners") return editionCopy;
   if (topic === "flags-europe") return flagCopy;
   if (topic === "french-departments-by-number") return departmentCopy;

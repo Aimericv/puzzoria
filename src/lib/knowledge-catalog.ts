@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "countries-bordering-france",
+    slug: languages("countries-bordering-france-quiz", "quiz-pays-frontaliers-france", "quiz-paises-fronterizos-francia", "nachbarlaender-frankreichs-quiz"),
+    title: languages("Countries Bordering France Quiz: All 11", "Quiz des 11 pays frontaliers de la France", "Quiz de los 11 países fronterizos con Francia", "Quiz: Die 11 Nachbarländer Frankreichs"),
+    description: languages(
+      "Name all 11 countries with a land border with France in 90 seconds. Use clues from mainland France, French Guiana and the island of Saint Martin.",
+      "Retrouve les 11 pays ayant une frontière terrestre avec la France en 90 secondes. La métropole, la Guyane et l’île de Saint-Martin donnent les indices.",
+      "Encuentra en 90 segundos los 11 países con frontera terrestre con Francia, incluida la Francia metropolitana, la Guayana Francesa y San Martín.",
+      "Finde in 90 Sekunden alle elf Länder mit einer Landgrenze zu Frankreich, einschließlich Französisch-Guayana und der Insel Saint Martin.",
+    ),
+    scope: languages(
+      "Eight neighbours in Europe, two in South America and one in the Caribbean. Rivers count as land borders. Maritime boundaries and the Channel Tunnel are outside this quiz.",
+      "Huit voisins en Europe, deux en Amérique du Sud et un dans les Caraïbes. Les frontières fluviales comptent. Les limites maritimes et le tunnel sous la Manche sont hors périmètre.",
+      "Ocho vecinos en Europa, dos en Sudamérica y uno en el Caribe. Se incluyen las fronteras fluviales. Quedan fuera las fronteras marítimas y el túnel del canal de la Mancha.",
+      "Acht Nachbarn in Europa, zwei in Südamerika und einer in der Karibik. Flussgrenzen zählen dazu. Seegrenzen und der Eurotunnel bleiben außen vor.",
+    ),
+    emoji: "🧭", count: 11, seconds: 90, category: geography,
+  },
+  {
+    id: "world-cup-hosts-by-edition",
+    slug: languages("world-cup-host-countries-by-year", "quiz-pays-hotes-coupe-du-monde", "quiz-paises-sede-mundial-por-edicion", "fussball-wm-gastgeber-nach-jahr-quiz"),
+    title: languages("Men’s World Cup Hosts by Year: Quiz", "Quiz des pays hôtes de la Coupe du monde par édition", "Quiz de países anfitriones del Mundial masculino por edición", "Fußball-WM der Männer: Gastgeber nach Jahr im Quiz"),
+    description: languages(
+      "Name the hosts of the men’s World Cup by year, with separate answers for each co-host. Includes the 1930–2026 tournaments and confirmed future hosts.",
+      "Retrouve les pays hôtes du Mondial masculin par édition. Chaque coorganisateur a sa ligne. De 1930 à 2026, puis les éditions 2030 et 2034 annoncées.",
+      "Adivina los anfitriones del Mundial masculino por edición. Cada coanfitrión tiene su fila. De 1930 a 2026, más las sedes confirmadas de 2030 y 2034.",
+      "Errate die Gastgeber der Fußball-WM der Männer nach Jahr. Jeder Mitgastgeber zählt einzeln. Von 1930 bis 2026 und mit den angekündigten Ausgaben 2030 und 2034.",
+    ),
+    scope: languages(
+      "26 host answers for the 23 tournaments played through 2026. Seven separately marked future answers cover official hosts and the three 2030 centenary matches.",
+      "26 réponses pour les 23 éditions disputées jusqu’en 2026. Sept lignes signalées « À venir » couvrent les hôtes confirmés et les trois matchs du centenaire en 2030.",
+      "26 respuestas para las 23 ediciones disputadas hasta 2026. Siete filas marcadas « Próximo » cubren las sedes confirmadas y los tres partidos del centenario de 2030.",
+      "26 Antworten für 23 bis 2026 ausgetragene Turniere. Sieben als geplant markierte Antworten umfassen bestätigte Gastgeber und die drei Jubiläumsspiele von 2030.",
+    ),
+    emoji: "🏟️", count: 33, seconds: 240, category: languages("Football", "Football", "Fútbol", "Fußball"),
+  },
+  {
     id: "flags-europe",
     slug: languages("european-flags-quiz", "quiz-drapeaux-europe", "quiz-banderas-europa", "flaggen-europas-quiz"),
     title: languages("Flags of Europe Quiz: All 44 Countries", "Quiz des 44 drapeaux d’Europe", "Quiz de las 44 banderas de Europa", "Flaggen Europas: Quiz zu allen 44 Ländern"),

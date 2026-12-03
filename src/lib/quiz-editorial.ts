@@ -5,6 +5,46 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "countries-bordering-france": {
+    method: l(
+      "Start with the borders in Europe. Then look for two river clues in French Guiana and a border that divides an island in the Caribbean. After the round, review the neighbours by region.",
+      "Commence par les frontières d’Europe. Repère ensuite les deux fleuves de Guyane et la frontière qui traverse une île des Caraïbes. À la fin, révise les pays par zone.",
+      "Empieza por las fronteras de Europa. Después busca las dos pistas fluviales de la Guayana Francesa y la frontera que divide una isla caribeña. Al terminar, repasa los vecinos por región.",
+      "Beginne in Europa. Suche dann die zwei Flussgrenzen in Französisch-Guayana und die Grenze, die eine Karibikinsel teilt. In der Auflösung kannst du die Nachbarn nach Regionen wiederholen.",
+    ),
+    pitfall: l(
+      "In French Guiana, the Oyapock borders Brazil and the Maroni borders Suriname. Saint Martin’s southern side, Sint Maarten, is a constituent country of the Kingdom of the Netherlands. Either Dutch-side name is accepted for that border.",
+      "En Guyane, l’Oyapock marque la frontière avec le Brésil et le Maroni celle avec le Suriname. Au sud de l’île de Saint-Martin, Sint Maarten fait partie du Royaume des Pays-Bas. Les deux appellations sont acceptées pour cette frontière.",
+      "En la Guayana Francesa, el Oyapock marca la frontera con Brasil y el Maroni con Surinam. En el sur de la isla de San Martín, Sint Maarten forma parte del Reino de los Países Bajos. Ambas denominaciones valen para esta frontera.",
+      "In Französisch-Guayana liegt Brasilien am Oyapock und Suriname am Maroni. Der Süden der Insel Saint Martin ist Sint Maarten, ein Land im Königreich der Niederlande. Beide Bezeichnungen werden für diese Grenze anerkannt.",
+    ),
+    sources: [
+      { name: "France · Ministère de l’Intérieur, frontières terrestres", url: "https://formation-civique.interieur.gouv.fr/fiches-par-thematiques/histoire-geographie-et-culture/atlas-de-la-france/les-frontieres-de-la-france/" },
+      { name: "France Diplomatie · Frontière avec le Suriname", url: "https://www.diplomatie.gouv.fr/fr/information-par-pays/suriname/politique-et-economie" },
+      { name: "Légifrance · Accord Saint-Martin / Sint Maarten", url: "https://www.legifrance.gouv.fr/eli/loi/2026/7/22/2026-645/jo/texte" },
+    ],
+  },
+  "world-cup-hosts-by-edition": {
+    method: l(
+      "Start with the editions you remember, then try the host-city clues. Each host in 2002 and 2026 has its own row. A country that hosted more than once can score on every matching year.",
+      "Commence par les éditions dont tu te souviens. Les villes servent à départager les coorganisateurs de 2002 et de 2026. Un même pays peut rapporter un point à chacune des éditions qu’il a accueillies.",
+      "Empieza por las ediciones que recuerdes. Las ciudades distinguen a los coanfitriones de 2002 y 2026. Un país puede sumar un punto en cada edición que acogió.",
+      "Beginne mit den Jahren, die du kennst. Die Städte unterscheiden die Mitgastgeber von 2002 und 2026. Derselbe Gastgeber kann in mehreren passenden Jahren jeweils einen Punkt bringen.",
+    ),
+    pitfall: l(
+      "England hosted in 1966 and West Germany in 1974. The 2030 main hosts have three rows, and the countries staging centenary matches have three separate rows. The announced 2034 host is in the future section too.",
+      "L’Angleterre a accueilli l’édition 1966 et l’Allemagne de l’Ouest celle de 1974. En 2030, les trois hôtes principaux et les trois pays qui accueillent un match du centenaire ont des lignes distinctes. L’hôte de 2034 est lui aussi signalé comme à venir.",
+      "Inglaterra acogió la edición de 1966 y Alemania Occidental la de 1974. Para 2030 hay filas separadas para los tres anfitriones principales y los tres países que albergarán un partido del centenario. La sede de 2034 también aparece como futura.",
+      "1966 war England Gastgeber, 1974 Westdeutschland. Die drei Hauptgastgeber 2030 und die drei Länder der Jubiläumsspiele haben getrennte Zeilen. Auch der Gastgeber 2034 ist als geplant markiert.",
+    ),
+    sources: [
+      { name: "FIFA Archives · World Cup tournaments", url: "https://www.archives.fifa.com/fifa_world_cup" },
+      { name: "FIFA · 1974 hosts and tournament review", url: "https://www.fifa.com/en/tournaments/mens/worldcup/germany-1974" },
+      { name: "FIFA · 2002 World Cup final in Yokohama", url: "https://www.fifa.com/en/watch/2t5caS1C0fMww1ndh81gj" },
+      { name: "FIFA · Host cities of 2026", url: "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/watch-host-cities-2026-world-cup-video" },
+      { name: "FIFA · Confirmed hosts and centenary matches", url: "https://www.fifa.com/en/articles/world-cup-2030-hosts-qualified-bidding-spain-argentina-morocco-uruguay-portugal-paraguay" },
+    ],
+  },
   "flags-europe": {
     method: l(
       "First check the direction of the stripes or cross. Where several flags share the same colours, look for a shield, a star or a different shade of blue. The review describes six groups of flags that are easy to mix up.",

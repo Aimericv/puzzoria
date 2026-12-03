@@ -107,6 +107,8 @@ it.each([
   { topic: "europa-league-winners", total: 31 },
   { topic: "copa-america-winners", total: 48 },
   { topic: "flags-south-america", total: 12 },
+  { topic: "countries-bordering-france", total: 11 },
+  { topic: "world-cup-hosts-by-edition", total: 33 },
   { topic: "flags-europe", total: 44 },
   { topic: "french-departments-by-number", total: 101 },
   { topic: "world-capitals", total: 195 },
