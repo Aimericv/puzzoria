@@ -377,6 +377,34 @@
     "143749791613": {
       "run": "46956799763",
       "minutes": 1
+    },
+    "144235940039": {
+      "run": "47101440547",
+      "minutes": 1
+    },
+    "144236118405": {
+      "run": "47101440547",
+      "minutes": 2
+    },
+    "144236892923": {
+      "run": "47101440547",
+      "minutes": 17
+    },
+    "144236892968": {
+      "run": "47101440547",
+      "minutes": 16
+    },
+    "144236892983": {
+      "run": "47101440547",
+      "minutes": 16
+    },
+    "144236893017": {
+      "run": "47101440547",
+      "minutes": 22
+    },
+    "144249470700": {
+      "run": "47101440547",
+      "minutes": 1
     }
   },
   "runs": {
@@ -465,6 +493,10 @@
       "completed": true
     },
     "47101440547": {
+      "attempt": 1,
+      "completed": true
+    },
+    "47151415470": {
       "attempt": 1,
       "completed": false
     }
@@ -749,11 +781,27 @@
         "E2E (iphone-webkit)": 45,
         "Final validation": 2
       }
+    },
+    "47151415470:1": {
+      "run": "47151415470",
+      "attempt": 1,
+      "total": 193,
+      "before": 0,
+      "at": "2026-12-03T16:30:54.451Z",
+      "jobs": {
+        "budget": 8,
+        "checks": 12,
+        "E2E (desktop)": 30,
+        "E2E (mobile)": 30,
+        "E2E (android)": 30,
+        "E2E (iphone-webkit)": 45,
+        "Final validation": 2
+      }
     }
   },
   "lastModelAt": null,
   "deferredCI": [],
-  "observedAt": "2026-12-03T12:01:05.766Z",
+  "observedAt": "2026-12-03T16:30:54.451Z",
   "source": "GitHub allocated job timestamps; per-job rounding; all attempts; no billing API credential",
   "limit": 1900
 }
