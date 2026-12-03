@@ -25,6 +25,31 @@ const date="2026-11-03",now=new Date(date+"T12:00:00Z");
 const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
+it("keeps all 77 F1 title seasons and all 101 official French chief towns playable", () => {
+ for (const locale of locales) {
+  const drivers = generateKnowledge("quiz", locale, date, "seed", "f1-world-champions") as QuizChallenge;
+  const seats = generateKnowledge("quiz", locale, date, "seed", "french-department-prefectures") as QuizChallenge;
+  const codes = generateKnowledge("quiz", locale, date, "seed", "french-departments-by-number") as QuizChallenge;
+  const guess = (value:string) => ({kind:"answer" as const, value});
+  const years = drivers.items.flatMap(({prompt}) => prompt.match(/\b\d{4}\b/g) ?? []).map(Number).sort((a,b)=>a-b);
+  expect(years).toEqual(Array.from({length:77}, (_,i)=>1950+i));
+  expect(drivers.items).toHaveLength(36);
+  expect(drivers.items.at(-1)).toMatchObject({answer:"Kimi Antonelli",prompt:expect.stringContaining("2026")});
+  expect(replayKnowledge(drivers, ["Hill","Rosberg","Kimi","Sergio Perez"].map(guess)).found).toHaveLength(0);
+  expect(replayKnowledge(drivers, ["G Hill","Damon Hill","P Hill","N Rosberg","Keke Rosberg","Antonelli","Hakkinen","Nino Farina"].map(guess)).found).toHaveLength(8);
+  expect(seats.items).toHaveLength(101);
+  expect(seats.items.map(i => i.prompt.split(" · ")[0])).toEqual(codes.items.map(i=>i.prompt));
+  const seat = (code:string, city:string) => guess(editionAnswer(seats.items.find(i => i.prompt.startsWith(`${code} · `))!.id,city));
+  expect(replayKnowledge(seats, [seat("95","Cergy"),seat("971","Pointe a Pitre"),seat("2A","Bastia"),guess("Cayenne")]).found).toHaveLength(0);
+  const clues = [["95","Pontoise"],["2A","Ajaccio"],["2B","Bastia"],["971","Basse Terre"],["972","Fort de France"],["973","Cayenne"],["974","Saint Denis"],["976","Mamoudzou"]];
+  expect(replayKnowledge(seats, clues.map(([code,city])=>seat(code,city))).found).toHaveLength(8);
+  for(const quiz of [drivers,seats]) {
+   expect(replayKnowledge(quiz, quiz.items.map(({answer}) => guess(answer)))).toMatchObject({success:true,score:1000});
+   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+  }
+ }
+});
+
 it("separates all eleven surface neighbours of France and all completed or announced World Cup roles", () => {
  for (const locale of locales) {
   const borders = generateKnowledge("quiz", locale, date, "seed", "countries-bordering-france") as QuizChallenge;
@@ -106,7 +131,7 @@ it("keeps all 195 world capitals and all 118 elements playable in each language,
 });
 
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(44);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(46);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);

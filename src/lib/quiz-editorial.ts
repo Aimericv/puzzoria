@@ -5,6 +5,44 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "f1-world-champions": {
+    method: l(
+      "Recognise a driver by the sequence of their title years. Start with recent seasons, then go back through the decades. The years listed on each row all belong to the same driver.",
+      "Reconnais un pilote à la suite de ses années de titre. Commence par les saisons récentes, puis remonte décennie par décennie. Toutes les années d’une ligne correspondent au même pilote.",
+      "Reconoce al piloto por la secuencia de temporadas que ganó. Empieza por los años recientes y retrocede década a década. Todas las temporadas de una fila corresponden al mismo piloto.",
+      "Erkenne den Fahrer an der Reihe seiner Titeljahre. Beginne mit den jüngsten Saisons und arbeite dich Jahrzehnt für Jahrzehnt zurück. Alle Jahre einer Zeile gehören zum selben Fahrer.",
+    ),
+    pitfall: l(
+      "Several champions share a surname. For Hill and Rosberg, add a first name or use an unambiguous initial. The 2026 driver is included because the FIA confirmed his title during the season.",
+      "Plusieurs champions portent le même nom. Pour Hill et Rosberg, ajoute le prénom ou une initiale distincte. Le champion 2026 est inclus car la FIA a confirmé son titre en cours de saison.",
+      "Varios campeones comparten apellido. Para Hill y Rosberg, añade el nombre o una inicial inequívoca. El campeón de 2026 está incluido porque la FIA confirmó el título durante la temporada.",
+      "Einige Weltmeister tragen denselben Nachnamen. Ergänze bei Hill und Rosberg den Vornamen oder einen eindeutigen Anfangsbuchstaben. Die FIA bestätigte den Titel 2026 bereits während der Saison.",
+    ),
+    sources: [
+      { name: "Formula 1 · World Champions Hall of Fame", url: "https://www.formula1.com/en/drivers/hall-of-fame" },
+      { name: "Formula 1 · 1950 Drivers’ Standings", url: "https://www.formula1.com/en/results/1950/drivers" },
+      { name: "FIA · Antonelli secures the 2026 title", url: "https://api.fia.com/news/f1-antonelli-crowned-f1s-youngest-world-champion-verstappen-wins-mexico-city" },
+    ],
+  },
+  "french-department-prefectures": {
+    method: l(
+      "Start with departments you know, then work through neighbouring departments by region. The code beside each name helps you connect this quiz with the department numbers round.",
+      "Commence par les départements que tu connais, puis avance région par région. Le numéro affiché à côté de chaque département aide à faire le lien avec le quiz des numéros.",
+      "Empieza por los departamentos que conozcas y agrupa después los vecinos por región. El código que aparece junto al nombre te ayuda a relacionar este quiz con el de números.",
+      "Beginne mit bekannten Départements und gehe dann Region für Region vor. Der Code neben dem Namen verbindet dieses Quiz mit der Runde zu den Nummern der Départements.",
+    ),
+    pitfall: l(
+      "The largest city and the administrative seat can differ. The 2026 register lists Pontoise as the official seat of Val-d’Oise. The prefecture’s offices are at Cergy. For Guadeloupe, the chief town is Basse-Terre.",
+      "La plus grande ville et le chef-lieu peuvent différer. Le COG 2026 donne Pontoise comme chef-lieu officiel du Val-d’Oise. Les services de la préfecture sont à Cergy. En Guadeloupe, le chef-lieu est Basse-Terre.",
+      "La ciudad más grande y la capital administrativa pueden ser distintas. El registro de 2026 fija Pontoise como capital oficial de Val-d’Oise. Los servicios de la prefectura están en Cergy. En Guadalupe, la capital es Basse-Terre.",
+      "Die größte Stadt und der amtliche Hauptort können sich unterscheiden. Im Verzeichnis 2026 ist Pontoise der Hauptort von Val-d’Oise. Die Präfekturverwaltung sitzt in Cergy. Guadeloupes Hauptort ist Basse-Terre.",
+    ),
+    sources: [
+      { name: "Insee · Code officiel géographique 2026", url: "https://www.insee.fr/fr/information/8740222" },
+      { name: "Insee · Département du Val-d’Oise (95)", url: "https://www.insee.fr/fr/metadonnees/geographie/departement/95-val-doise" },
+      { name: "Services de l’État · Préfecture de Cergy", url: "https://www.val-doise.gouv.fr/Services-de-l-Etat/Prefecture-et-sous-prefectures/Prefecture-de-Cergy/Organisation" },
+    ],
+  },
   "countries-bordering-france": {
     method: l(
       "Start with the borders in Europe. Then look for two river clues in French Guiana and a border that divides an island in the Caribbean. After the round, review the neighbours by region.",
