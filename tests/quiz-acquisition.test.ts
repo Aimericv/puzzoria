@@ -24,8 +24,31 @@ const date="2026-11-03",now=new Date(date+"T12:00:00Z");
 const who=(id="one")=>({user:null,guestId:id,owner:`g:${id}`});
 beforeEach(()=>{closeDatabase();vi.stubEnv("DAILYGRID_DB_PATH",":memory:");vi.stubEnv("ANALYTICS_ADMIN_USERNAMES","admin");vi.useFakeTimers({toFake:["Date"]});vi.setSystemTime(now);});
 afterEach(()=>{closeDatabase();vi.useRealTimers();vi.unstubAllEnvs();});
+it("keeps all 195 world capitals and all 118 elements playable in each language, with distinct editions and scoped answers", () => {
+ for (const locale of locales) {
+  const geography = generateKnowledge("quiz", locale, date, "seed", "world-capitals") as QuizChallenge;
+  const chemistry = generateKnowledge("quiz", locale, date, "seed", "periodic-table-elements") as QuizChallenge;
+  const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
+  const countryName = (label: string) => label.split(" (")[0];
+  const countryNames = data["countries-world"].map(({answer}) => countryName(answer[locale]));
+  expect(geography.items.map(item => countryName(item.prompt))).toEqual(countryNames);
+  expect(chemistry.items.map(item => item.prompt.split(" · ")[0])).toEqual(Array.from({length:118}, (_,i) => String(i + 1)));
+  expect(chemistry.items[117].prompt).toBe("118 · Og");
+  expect(replayKnowledge(geography, answers(["Malabo", "Colombo", "Cape Town", "La Paz", "Putrajaya", "Ramallah", "Nusantara"])).found).toHaveLength(0);
+  expect(replayKnowledge(geography, answers(["Ciudad de la Paz", "Pretoria", "Sucre", "Kotte", "Ngerulmud", "Tarawa", "Washington DC", "Jerusalem", "Ostjerusalem"])).found).toHaveLength(9);
+  expect(replayKnowledge(chemistry, answers(["Na", "Og", "119"])).found).toHaveLength(0);
+  expect(replayKnowledge(chemistry, answers(["Aluminum", "aluminium", "Wolframio", "Iod", "Jod", "Oganesón"])).found).toHaveLength(4);
+  for (const [quiz, count] of [[geography,195],[chemistry,118]] as const) {
+   expect(quiz.items).toHaveLength(count);
+   expect(quiz.seconds).toBe(600);
+   expect(replayKnowledge(quiz, answers(quiz.items.map(({answer}) => answer))).found).toHaveLength(count);
+   expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+  }
+ }
+});
+
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(38);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(40);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);

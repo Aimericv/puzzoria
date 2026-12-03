@@ -273,8 +273,10 @@ it("2048 closes at exactly three minutes with verified scores and blocks late mo
   const c = s.challenge;
   if (c.kind !== "2048") throw new Error();
   let grid = c.grid;
+  let score = 0;
   for (let i = 0; i < 8; i++) {
     const direction = directions.find((d) => slide(grid, d).changed)!;
+    score += slide(grid, direction).gain;
     const res = submitLive(r.code, who(0), {
       sequence: i,
       step: { kind: "move", direction },
@@ -288,9 +290,9 @@ it("2048 closes at exactly three minutes with verified scores and blocks late mo
   }
   readLive(r.code, who(0), true);
   const end = readLive(r.code, who(1));
-  expect(end.winner).toBe(0);
+  expect(end.winner).toBe(score > 0 ? 0 : null);
   expect(end.completion).toBeUndefined();
-  expect(readLive(r.code, who(0)).completion?.duration).toBe(180);
+  expect(readLive(r.code, who(0)).completion).toMatchObject({ duration: 180, score });
   expect(() =>
     submitLive(r.code, who(1), {
       step: { kind: "move", direction: "left" },
