@@ -12,6 +12,7 @@ import { worldCapitals } from "./data/world-capitals.v1";
 import { periodicTableElements } from "./data/periodic-table.v1";
 import { europeFlags } from "./data/europe-flags.v1";
 import { frenchDepartments } from "./data/french-departments.v1";
+import { franceBorders, worldCupHostsByEdition } from "./data/france-borders-world-cup-hosts.v1";
 import { editionAnswer, quizSelectionCopy } from "../quiz-edition";
 import { seededRandom, shuffled } from "../random";
 import type { ClubSpell, KnowledgeChallenge, QuizItem } from "../knowledge-types";
@@ -19,12 +20,17 @@ import { normalizeAnswer } from "../knowledge-types";
 import type { Locale } from "../types";
 
 type Answer = { prompt: Localized; answer: Localized; aliases?: string[] };
+// Copa América already stores scoped answers. Scope other selected clues by their generated ID.
+const scopeQuizAnswer = (topic: string, id: string, value: string) =>
+  topic !== "copa-america-winners" && quizSelectionCopy(topic) ? editionAnswer(id, value) : value;
 const row = (prompt: Localized | string, answer: Localized | string, aliases: string[] = []): Answer => ({ prompt: typeof prompt === "string" ? l(prompt,prompt,prompt,prompt) : prompt, answer: typeof answer === "string" ? l(answer,answer,answer,answer) : answer, aliases });
 const country = {
   france:l("France","France","Francia","Frankreich"), spain:l("Spain","Espagne","España","Spanien"), germany:l("Germany","Allemagne","Alemania","Deutschland"), italy:l("Italy","Italie","Italia","Italien"), portugal:l("Portugal","Portugal","Portugal","Portugal"), belgium:l("Belgium","Belgique","Bélgica","Belgien"), netherlands:l("Netherlands","Pays-Bas","Países Bajos","Niederlande"), switzerland:l("Switzerland","Suisse","Suiza","Schweiz"), austria:l("Austria","Autriche","Austria","Österreich"), poland:l("Poland","Pologne","Polonia","Polen"), greece:l("Greece","Grèce","Grecia","Griechenland"), sweden:l("Sweden","Suède","Suecia","Schweden"), norway:l("Norway","Norvège","Noruega","Norwegen"), denmark:l("Denmark","Danemark","Dinamarca","Dänemark"), finland:l("Finland","Finlande","Finlandia","Finnland"), ireland:l("Ireland","Irlande","Irlanda","Irland"), iceland:l("Iceland","Islande","Islandia","Island"), hungary:l("Hungary","Hongrie","Hungría","Ungarn"), czechia:l("Czechia","Tchéquie","Chequia","Tschechien"), romania:l("Romania","Roumanie","Rumanía","Rumänien"), brazil:l("Brazil","Brésil","Brasil","Brasilien"), argentina:l("Argentina","Argentine","Argentina","Argentinien"), england:l("England","Angleterre","Inglaterra","England"), uruguay:l("Uruguay","Uruguay","Uruguay","Uruguay"), japan:l("Japan","Japon","Japón","Japan"), canada:l("Canada","Canada","Canadá","Kanada"), usa:l("United States","États-Unis","Estados Unidos","Vereinigte Staaten"), mexico:l("Mexico","Mexique","México","Mexiko"), india:l("India","Inde","India","Indien"), china:l("China","Chine","China","China"), australia:l("Australia","Australie","Australia","Australien"), southafrica:l("South Africa","Afrique du Sud","Sudáfrica","Südafrika"), southkorea:l("South Korea","Corée du Sud","Corea del Sur","Südkorea"), egypt:l("Egypt","Égypte","Egipto","Ägypten"), peru:l("Peru","Pérou","Perú","Peru"), jordan:l("Jordan","Jordanie","Jordania","Jordanien"),
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "countries-bordering-france": franceBorders,
+  "world-cup-hosts-by-edition": worldCupHostsByEdition,
   "flags-europe": europeFlags,
   "french-departments-by-number": frenchDepartments,
   "world-capitals": worldCapitals,
@@ -148,15 +154,13 @@ export function generateKnowledge(game: "quiz" | "football", locale: Locale, dat
   }
   const rows = contents[topic.id];
   const deck = topic.id === "flags-south-america" || topic.id === "flags-europe" ? shuffled(rows, random) : rows;
-  // Copa América stores pre-scoped v1 answers. Scope new decks after assigning their row IDs.
-  const scopeAnswers = topic.id !== "copa-america-winners" && quizSelectionCopy(topic.id);
   const items: QuizItem[] = deck.map((row, index) => {
     const id = String(index);
     const aliases = [...Object.values(row.answer), ...(row.aliases ?? [])];
     return {
       id, prompt: row.prompt[locale],
-      answer: scopeAnswers ? editionAnswer(id, row.answer[locale]) : row.answer[locale],
-      aliases: scopeAnswers ? aliases.map(alias => editionAnswer(id, alias)) : aliases,
+      answer: scopeQuizAnswer(topic.id, id, row.answer[locale]),
+      aliases: aliases.map(alias => scopeQuizAnswer(topic.id, id, alias)),
     };
   });
   return { ...base, kind:game, topic:topic.id, title:topic.title[locale], seconds:topic.seconds, items, cohortKey:`quiz:${topic.id}:v1:${locale}` };
@@ -178,8 +182,8 @@ export function validateKnowledgeContent() {
     const seen=new Map<string,number>();
     rows.forEach((r,index)=>{
       for (const alias of [...Object.values(r.answer),...(r.aliases??[])]) {
-        const key=normalizeAnswer(alias), prior=seen.get(key);
-        if (!key || prior!==undefined && prior!==index) throw new Error(`Ambiguous quiz answer: ${topic.id}`);
+        const key=normalizeAnswer(scopeQuizAnswer(topic.id, String(index), alias)), prior=seen.get(key);
+        if (!normalizeAnswer(alias) || prior!==undefined && prior!==index) throw new Error(`Ambiguous quiz answer: ${topic.id}`);
         seen.set(key,index);
       }
     });
