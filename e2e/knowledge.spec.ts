@@ -7,6 +7,51 @@ import { rt } from "../src/lib/retention-i18n";
 import { practicePath } from "../src/lib/play-path";
 import { locales } from "../src/lib/types";
 import { recordUnhandledRejections, unhandledRejections } from "./browser-errors";
+import { measurementCopy } from "../src/lib/measurement-i18n";
+
+test("short quizzes fit with the controls and every answer in view", async ({ page }, info) => {
+  const locale = "fr";
+  const copy = kt(locale);
+  const topic = quizTopics.find(entry => entry.id === "planets")!;
+  await page.addInitScript(() => localStorage.setItem("puzzoria:measurement-choice", "no"));
+  await page.goto(quizTopicPath(locale, topic));
+  const game = page.locator('[data-knowledge-game="quiz"]');
+  const start = game.getByRole("button", { name: copy.start, exact: true });
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await start.click();
+  const input = game.getByRole("textbox", { name: copy.answer });
+  await expect(input).toBeInViewport({ ratio: 1 });
+  await expect(game.getByRole("region", { name: copy.solution })).toBeInViewport({ ratio: 1 });
+  await expect(game.getByRole("button", { name: copy.finish, exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(game.locator(".knowledge-form-clock")).toHaveCount(1);
+  await page.screenshot({path:`test-results/quiz-layout-short-${info.project.name}.png`});
+});
+
+test("long quiz clues browse independently of answer, clock and score", async ({ page }, info) => {
+  const locale = "de";
+  const copy = kt(locale);
+  const topic = quizTopics.find(entry => entry.id === "french-department-prefectures")!;
+  await page.goto(quizTopicPath(locale, topic));
+  await page.getByRole("button", { name: measurementCopy(locale).decline, exact: true }).click();
+  const game = page.locator('[data-knowledge-game="quiz"]');
+  await game.getByRole("button", { name: copy.start, exact: true }).click();
+  const input = game.getByRole("textbox", { name: new RegExp(copy.answer) });
+  const answers = game.getByRole("region", { name: copy.solution });
+  await expect(answers).toBeInViewport({ ratio: 1 });
+  const originalViewportScroll = await page.evaluate(() => window.scrollY);
+  await answers.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  const last = answers.locator("[data-quiz-item]").last();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(originalViewportScroll);
+  await last.click();
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(input).toBeFocused();
+  for (const control of [input, game.locator(".knowledge-scoreboard"), game.getByRole("progressbar")]) {
+    await expect(control).toBeInViewport({ ratio: 1 });
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  await page.screenshot({path:`test-results/quiz-layout-long-${info.project.name}.png`});
+});
 
 for(const locale of locales) {
   test(`timed quiz in ${locale}: explicit start, accepted answers, reload, reveal, sharing and replay`,async({page},info)=>{

@@ -68,14 +68,16 @@ export function GamePlayer({
   }, [account.ready, key, challenge]);
   if (!account.ready || prepared !== key)
     return <GamePreview challenge={challenge} locale={locale} />;
+  const invite = !challenge.roomId && <div className="live-entry"><LiveInvite game={challenge.kind} locale={locale} category={challenge.kind === "quiz" ? challenge.topic : undefined} difficulty={"difficulty" in challenge ? challenge.difficulty : undefined}/></div>;
   return (
     <div key={account.user?.id ?? "guest"} ref={rootRef} data-game-root data-challenge-id={challenge.id} tabIndex={-1}>
-      {!challenge.roomId && <div className="live-entry"><LiveInvite game={challenge.kind} locale={locale} category={challenge.kind === "quiz" ? challenge.topic : undefined} difficulty={"difficulty" in challenge ? challenge.difficulty : undefined}/></div>}
+      {challenge.kind !== "quiz" && invite}
       {challenge.roomId ? <Player challenge={challenge} locale={locale} ratherOffset={ratherOffset}/> : <DevFinish key={challenge.id} challenge={challenge} locale={locale}><Player
         challenge={challenge}
         locale={locale}
         ratherOffset={ratherOffset}
       /></DevFinish>}
+      {challenge.kind === "quiz" && invite}
     </div>
   );
 }
