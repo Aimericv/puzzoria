@@ -5,6 +5,51 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "world-capitals": {
+    method: l(
+      "Enter the cities you know first, whatever their place in the list. When you get stuck, go continent by continent. After the round, use the country next to each missed city to practise the pair.",
+      "Saisis d’abord les villes que tu connais, dans l’ordre qui te vient. Pour les autres, avance continent par continent. À la fin, révise chaque ville manquée avec le pays affiché à côté.",
+      "Empieza por las ciudades que recuerdes, en cualquier orden. Si te atascas, recorre los continentes. Al terminar, repasa cada ciudad que te falte junto al país que figura al lado.",
+      "Tippe zuerst die Städte ein, die dir spontan einfallen. Gehe danach Kontinent für Kontinent durch. In der Auflösung steht das Land neben jeder fehlenden Stadt, damit du das Paar üben kannst.",
+    ),
+    pitfall: l(
+      "The largest city and the seat of government can differ. The clue specifies the executive capital for South Africa and the parliamentary seat for Sri Lanka. For Israel and Palestine, it asks for each side’s own capital designation. The status of Jerusalem is disputed.",
+      "La plus grande ville et le siège du gouvernement peuvent différer. L’indice précise la capitale exécutive pour l’Afrique du Sud et le siège du Parlement pour le Sri Lanka. Pour Israël et la Palestine, le quiz suit la désignation de chacun. Le statut de Jérusalem est contesté.",
+      "La ciudad más grande y la sede del Gobierno pueden ser distintas. Para Sudáfrica se pide la capital ejecutiva y para Sri Lanka, la sede del Parlamento. Para Israel y Palestina se pide la capital que designa cada uno. El estatus de Jerusalén está en disputa.",
+      "Die größte Stadt und der Regierungssitz können sich unterscheiden. Für Südafrika ist der Sitz der Regierung und für Sri Lanka der Sitz des Parlaments gefragt. Bei Israel und Palästina gilt die jeweilige eigene Benennung. Der Status Jerusalems ist umstritten.",
+    ),
+    sources: [
+      { name: "United Nations · World Statistics Pocketbook 2025", url: "https://unstats.un.org/UNSDWebsite/publications/pocketbook/world-stats-pocketbook-2025.pdf" },
+      { name: "Guinea Ecuatorial · Decreto Ley 1/2026", url: "https://www.guineaecuatorialpress.com/noticias/decreto_ley_por_el_que_se_declara_la_ciudad_de_la_paz_djibloho_capital_de_la_republica_de_guinea_ecuatorial" },
+      { name: "Swiss Confederation · Bern", url: "https://www.aboutswitzerland.eda.admin.ch/en/political-system" },
+      { name: "Parliament of Sri Lanka · Sri Jayewardenepura Kotte", url: "https://www.parliament.lk/files/pdf/parliament-booklet-v2019.pdf#page=9" },
+      { name: "UNdata · Israel", url: "https://data.un.org/legacy/en/iso/il.html" },
+      { name: "UNdata · State of Palestine", url: "https://data.un.org/legacy/en/iso/ps.html" },
+      { name: "Vatican City State · Lateran Treaty", url: "https://www.vaticanstate.va/phocadownload/laws-decrees/LateranTreaty.pdf#page=2" },
+      { name: "UK PCGN · Pacific Islands Factfile", url: "https://assets.publishing.service.gov.uk/media/6aeb19bfe87b2eb305b3ef8f/Pacific_Islands_Toponymic_Factfile.pdf#page=6" },
+    ],
+  },
+  "periodic-table-elements": {
+    method: l(
+      "Try the first 20 elements as a warm-up, then work through the symbols you recognise. In the correction, revisit elements in small groups such as the noble gases before trying the full list again.",
+      "Essaie d’abord les 20 premiers éléments, puis les symboles que tu reconnais. Dans le corrigé, révise par petits groupes comme les gaz nobles avant de retenter la liste complète.",
+      "Empieza con los 20 primeros elementos y sigue con los símbolos que reconozcas. En la corrección, repasa familias como los gases nobles antes de intentar otra vez la lista completa.",
+      "Beginne mit den ersten 20 Elementen und ergänze die Symbole, die du erkennst. Übe anhand der Auflösung kleine Gruppen wie die Edelgase, bevor du die ganze Liste erneut spielst.",
+    ),
+    pitfall: l(
+      "Some symbols come from older names: Fe from ferrum and Ag from argentum. Use the element’s current name in the quiz. Standard spelling variants such as aluminium and aluminum earn the same point.",
+      "Certains symboles viennent d’un nom ancien : Fe de ferrum et Ag d’argentum. Dans le quiz, saisis le nom actuel de l’élément. Les variantes usuelles d’un nom comptent pour le même point.",
+      "Algunos símbolos vienen de nombres antiguos: Fe de ferrum y Ag de argentum. En el quiz, escribe el nombre actual del elemento. Las variantes habituales, como circonio y zirconio, cuentan igual.",
+      "Manche Symbole gehen auf alte Namen zurück: Fe auf ferrum und Ag auf argentum. Gib im Quiz den heutigen Elementnamen ein. Übliche Varianten wie Iod und Jod zählen gleich.",
+    ),
+    sources: [
+      { name: "IUPAC · Periodic Table of Elements", url: "https://iupac.org/what-we-do/periodic-table-of-elements/" },
+      { name: "NIH PubChem · Periodic Table", url: "https://pubchem.ncbi.nlm.nih.gov/periodic-table/" },
+      { name: "Académie des sciences · Les noms des éléments", url: "https://comptes-rendus.academie-sciences.fr/chimie/articles/10.5802/crchim.21/" },
+      { name: "GDCh · Periodensystem der Elemente", url: "https://shop.gdch.de/products/gdch-poster-mit-periodensystem-der-elemente" },
+      { name: "RSEQ · Nombres y símbolos en español", url: "https://rseq.org/mat-didacticos/nombres-y-simbolos-en-espanol-de-los-elementos-aceptados-por-la-iupac-el-28-de-noviembre-de-2016-acordados-por-la-rac-la-rae-la-rseq-y-la-fundeu/" },
+    ],
+  },
   "bundesliga-clubs-2026-27": {
     method: l(
       "Start with familiar grounds, then use the location to place the smaller clubs. German abbreviations such as BVB, HSV or S04 work in every language of the quiz.",

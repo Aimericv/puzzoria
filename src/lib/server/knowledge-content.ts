@@ -8,6 +8,8 @@ import { premierLeagueClubs, southAmericanCapitals } from "./data/premier-league
 import { europaLeagueWinners, worldCupTopScorers } from "./data/football-honours-2026.v1";
 import { copaAmericaWinners, southAmericaFlags } from "./data/copa-america.v1";
 import { bundesligaClubs, southeastAsianCapitals } from "./data/bundesliga-southeast-asia.v1";
+import { worldCapitals } from "./data/world-capitals.v1";
+import { periodicTableElements } from "./data/periodic-table.v1";
 import { seededRandom, shuffled } from "../random";
 import type { ClubSpell, KnowledgeChallenge, QuizItem } from "../knowledge-types";
 import { normalizeAnswer } from "../knowledge-types";
@@ -20,6 +22,8 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "world-capitals": worldCapitals,
+  "periodic-table-elements": periodicTableElements,
   "bundesliga-clubs-2026-27": bundesligaClubs,
   "capitals-southeast-asia": southeastAsianCapitals,
   "copa-america-winners": copaAmericaWinners,

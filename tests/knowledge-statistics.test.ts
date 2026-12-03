@@ -107,6 +107,8 @@ it.each([
   { topic: "europa-league-winners", total: 31 },
   { topic: "copa-america-winners", total: 48 },
   { topic: "flags-south-america", total: 12 },
+  { topic: "world-capitals", total: 195 },
+  { topic: "periodic-table-elements", total: 118 },
   { topic: "bundesliga-clubs-2026-27", total: 18 },
   { topic: "capitals-southeast-asia", total: 11 },
   { topic: "ligue-1-champions", total: 19 },

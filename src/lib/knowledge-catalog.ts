@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "world-capitals",
+    slug: languages("world-capitals-quiz", "quiz-capitales-du-monde", "quiz-capitales-del-mundo", "hauptstaedte-der-welt-quiz"),
+    title: languages("World Capitals Quiz: 195 Countries", "Quiz des capitales du monde : 195 pays", "Quiz de capitales del mundo: 195 países", "Hauptstädte der Welt: Quiz mit 195 Ländern"),
+    description: languages(
+      "Can you name the capitals of 195 countries in 10 minutes? Type cities in any order, track your score and review every capital you missed.",
+      "Retrouve les capitales de 195 pays en 10 minutes. Saisis les villes dans l’ordre que tu veux, suis ton score et révise les capitales manquées.",
+      "Encuentra las capitales de 195 países en 10 minutos. Escribe las ciudades en cualquier orden, sigue tu puntuación y repasa las que te falten.",
+      "Kennst du die Hauptstädte von 195 Ländern? Tippe die Städte in zehn Minuten in beliebiger Reihenfolge ein und lerne aus der Auflösung.",
+    ),
+    scope: languages(
+      "One city per country in the 195-state set: 193 UN members, the Holy See and Palestine. Where functions are split, the clue names the role. December 2026 edition.",
+      "Une ville par État : les 193 membres de l’ONU, le Saint-Siège et la Palestine. L’indice précise le rôle si plusieurs villes se partagent les fonctions. Édition de décembre 2026.",
+      "Una ciudad por Estado: los 193 miembros de la ONU, la Santa Sede y Palestina. La pista indica la función cuando se reparte entre varias ciudades. Edición de diciembre de 2026.",
+      "Eine Stadt je Staat: 193 UN-Mitglieder, der Heilige Stuhl und Palästina. Teilen sich Städte Hauptstadtfunktionen, nennt der Hinweis die gesuchte Rolle. Stand Dezember 2026.",
+    ),
+    emoji: "📍", count: 195, seconds: 600, category: geography,
+  },
+  {
+    id: "periodic-table-elements",
+    slug: languages("periodic-table-quiz-118-elements", "quiz-tableau-periodique-118-elements", "quiz-tabla-periodica-118-elementos", "periodensystem-118-elemente-quiz"),
+    title: languages("Periodic Table Quiz: All 118 Elements", "Quiz du tableau périodique : les 118 éléments", "Quiz de la tabla periódica: los 118 elementos", "Periodensystem-Quiz: Alle 118 Elemente"),
+    description: languages(
+      "Name all 118 elements of the periodic table in 10 minutes. Use the chemical symbols and atomic numbers, then review the elements you missed.",
+      "Retrouve les 118 éléments du tableau périodique en 10 minutes à partir de leur symbole et de leur numéro atomique. Corrigé à la fin de la partie.",
+      "Nombra los 118 elementos de la tabla periódica en 10 minutos a partir de sus símbolos y números atómicos. Repasa los que te falten al terminar.",
+      "Benenne in zehn Minuten alle 118 Elemente des Periodensystems anhand von Elementsymbol und Ordnungszahl. Danach siehst du die vollständige Lösung.",
+    ),
+    scope: languages(
+      "All 118 IUPAC-recognised elements in atomic-number order. Type the full name for each symbol. Common name variants count.",
+      "Les 118 éléments reconnus par l’UICPA, par numéro atomique. Saisis le nom correspondant à chaque symbole. Les variantes usuelles sont acceptées.",
+      "Los 118 elementos reconocidos por la IUPAC, en orden de número atómico. Escribe el nombre completo de cada símbolo. Se aceptan variantes habituales.",
+      "Die 118 von der IUPAC anerkannten Elemente in der Reihenfolge ihrer Ordnungszahl. Gesucht sind die Namen zu den Symbolen. Gängige Namensvarianten zählen.",
+    ),
+    emoji: "⚗️", count: 118, seconds: 600, category: science,
+  },
+  {
     id: "bundesliga-clubs-2026-27",
     slug: languages("bundesliga-clubs-2026-27-quiz", "quiz-clubs-bundesliga-2026-2027", "quiz-clubes-bundesliga-2026-2027", "bundesliga-vereine-2026-27-quiz"),
     title: languages("Bundesliga 2026/27 quiz: all 18 clubs", "Quiz Bundesliga 2026–2027 : les 18 clubs", "Quiz Bundesliga 2026-2027: los 18 clubes", "Bundesliga-Quiz 2026/27: Alle 18 Vereine"),
