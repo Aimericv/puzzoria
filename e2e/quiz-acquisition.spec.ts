@@ -28,6 +28,8 @@ const olderTopics = [
  { topic: quizTopic("ligue-1-champions")!, answer: "ASSE", clue: /^1956\/57 · 10 / },
 ];
 
+const newF1AndPrefectureTopics = [quizTopic("f1-world-champions")!, quizTopic("french-department-prefectures")!];
+
 const newBorderAndHostTopics = [quizTopic("countries-bordering-france")!, quizTopic("world-cup-hosts-by-edition")!];
 
 const europeanTopics = [quizTopic("flags-europe")!, quizTopic("french-departments-by-number")!];
@@ -65,7 +67,7 @@ for(const locale of locales){
   await expect(seeAll).toHaveAttribute("href", catalogue);
   const cards = section.locator(".quiz-topic-card");
   await expect(cards).toHaveCount(4);
-  const latest = [...newBorderAndHostTopics, ...europeanTopics].map(topic => ({topic}));
+  const latest = [...newF1AndPrefectureTopics, ...newBorderAndHostTopics].map(topic => ({topic}));
   const html = await response!.text();
   for (const [index, {topic}] of latest.entries()) {
    const path = quizTopicPath(locale, topic);
@@ -75,7 +77,7 @@ for(const locale of locales){
   }
   await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
   await expect(cards.first()).toBeInViewport();
-  for (const topic of newBorderAndHostTopics) {
+  for (const topic of newF1AndPrefectureTopics) {
    await cards.filter({hasText:topic.title[locale]}).click();
    await expect(page.getByRole("heading", {name:topic.title[locale], exact:true, level:1})).toBeVisible();
    await expect(quizMenu).toHaveAttribute("aria-current", "location");
@@ -94,7 +96,7 @@ for(const locale of locales){
   const context=await browser.newContext({baseURL,javaScriptEnabled:false});const page=await context.newPage();
   try{
    await page.goto(`/${locale}/quiz`);await expect(page.locator('.quiz-topic-card')).toHaveCount(quizTopics.length);
-   for(const topic of [...expandedQuizTopics, ...southAmericanTopics, ...europeanTopics, ...newBorderAndHostTopics, ...[...honours, ...referenceTopics, ...regionalTopics, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
+   for(const topic of [...expandedQuizTopics, ...southAmericanTopics, ...europeanTopics, ...newBorderAndHostTopics, ...newF1AndPrefectureTopics, ...[...honours, ...referenceTopics, ...regionalTopics, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
     const response=await page.goto(quizTopicPath(locale,topic));expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(topic.title[locale]);await expect(page).toHaveTitle(new RegExp('Puzzoria'));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',topic.description[locale]);
@@ -161,6 +163,60 @@ for(const locale of locales){
   await expect(game.locator('[data-result-metrics="quiz"]')).toContainText("2/48");
   await expect(rows.last()).toContainText(/Argent/);
   await expect(rows.last()).not.toContainText(/E47:/);
+ });
+ test(`f1-world-champions in ${locale}: complete career clues, recent champions and ambiguous surnames`, async ({page}) => {
+  const topic=newF1AndPrefectureTopics[0], copy=kt(locale);
+  await page.goto(quizTopicPath(locale,topic));
+  await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
+  const game=page.locator('[data-knowledge-game="quiz"]');
+  await game.getByRole("button",{name:copy.start,exact:true}).click();
+  const input=game.getByLabel(copy.answer,{exact:true});
+  const rows=game.locator("[data-quiz-item]");
+  await expect(rows).toHaveCount(36);
+  await expect(rows.first()).toContainText("1950");
+  await expect(rows.last()).toContainText("2026");
+  await rows.last().scrollIntoViewIfNeeded();
+  await expect(input).toBeInViewport();
+  await input.fill("Hill");
+  await input.press("Enter");
+  await expect(game.getByRole("status").filter({hasText:copy.unknown})).toBeVisible();
+  await input.fill("Antonelli");
+  await input.press("Enter");
+  await expect(rows.last()).toContainText("Kimi Antonelli");
+  await input.fill("Graham Hill");
+  await input.press("Enter");
+  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  page.once("dialog",dialog=>dialog.accept());
+  await game.getByRole("button",{name:copy.finish,exact:true}).click();
+  await expect(game.locator('[data-result-metrics="quiz"]')).toContainText("2/36");
+ });
+ test(`french-department-prefectures in ${locale}: official chief towns including Corsica and overseas`, async ({page}) => {
+  const topic=newF1AndPrefectureTopics[1], copy=kt(locale);
+  await page.goto(quizTopicPath(locale,topic));
+  await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
+  const game=page.locator('[data-knowledge-game="quiz"]');
+  await game.getByRole("button",{name:copy.start,exact:true}).click();
+  const input=game.getByRole("textbox",{name:new RegExp(copy.answer)});
+  const rows=game.locator("[data-quiz-item]");
+  await expect(rows).toHaveCount(101);
+  await rows.filter({hasText:/^95 ·/}).click();
+  await expect(input).toBeInViewport();
+  await input.fill("Cergy");
+  await input.press("Enter");
+  await expect(game.getByRole("status").filter({hasText:copy.unknown})).toBeVisible();
+  await input.fill("Pontoise");
+  await input.press("Enter");
+  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","1");
+  await rows.filter({hasText:/^971 ·/}).click();
+  await input.fill("Basse Terre");
+  await input.press("Enter");
+  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  page.once("dialog",dialog=>dialog.accept());
+  await game.getByRole("button",{name:copy.finish,exact:true}).click();
+  await expect(game.locator('[data-result-metrics="quiz"]')).toContainText("2/101");
+  await expect(rows.filter({hasText:/^2A ·/})).toContainText("Ajaccio");
  });
  test(`countries-bordering-france in ${locale}: overseas clues, aliases and review`, async ({page}) => {
   const topic=newBorderAndHostTopics[0], copy=kt(locale);

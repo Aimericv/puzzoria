@@ -11,6 +11,7 @@ import { bundesligaClubs, southeastAsianCapitals } from "./data/bundesliga-south
 import { worldCapitals } from "./data/world-capitals.v1";
 import { periodicTableElements } from "./data/periodic-table.v1";
 import { europeFlags } from "./data/europe-flags.v1";
+import { f1WorldChampions, frenchPrefectures } from "./data/f1-champions-french-prefectures.v1";
 import { frenchDepartments } from "./data/french-departments.v1";
 import { franceBorders, worldCupHostsByEdition } from "./data/france-borders-world-cup-hosts.v1";
 import { editionAnswer, quizSelectionCopy } from "../quiz-edition";
@@ -29,6 +30,8 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "f1-world-champions": f1WorldChampions,
+  "french-department-prefectures": frenchPrefectures,
   "countries-bordering-france": franceBorders,
   "world-cup-hosts-by-edition": worldCupHostsByEdition,
   "flags-europe": europeFlags,

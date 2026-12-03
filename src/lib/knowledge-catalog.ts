@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "f1-world-champions",
+    slug: languages("formula-1-world-champions-quiz", "quiz-champions-du-monde-f1", "quiz-campeones-mundiales-formula-1", "formel-1-weltmeister-quiz"),
+    title: languages("Formula 1 World Champions Quiz: All 36 Drivers", "Quiz des 36 champions du monde de F1", "Quiz de los 36 campeones del mundo de Fórmula 1", "Formel-1-Weltmeister-Quiz: Alle 36 Fahrer"),
+    description: languages(
+      "Can you name all 36 Formula 1 drivers’ champions from 1950 to 2026? Use their country and title seasons as clues. Play in any order and review the results.",
+      "Retrouve les 36 pilotes champions du monde de Formule 1 de 1950 à 2026 grâce à leur pays et leurs années de titre. Réponds dans l’ordre de ton choix.",
+      "Encuentra a los 36 campeones del Mundial de Pilotos de F1 entre 1950 y 2026. Usa su país y las temporadas de sus títulos como pistas.",
+      "Errate alle 36 Formel-1-Fahrerweltmeister von 1950 bis 2026. Ihre Nationalität und Titeljahre helfen dir. Die Reihenfolge ist frei.",
+    ),
+    scope: languages(
+      "The 36 drivers who won the Formula 1 World Drivers’ Championship from 1950 to the confirmed 2026 title. Each driver counts once. Constructors are a different championship.",
+      "Les 36 pilotes titrés de 1950 au championnat 2026, déjà attribué. Chaque pilote compte une fois, même s’il a remporté plusieurs titres. Le classement constructeurs est distinct.",
+      "Los 36 pilotos campeones desde 1950 hasta el título de 2026, ya confirmado. Cada piloto cuenta una vez aunque ganara varios títulos. El campeonato de constructores es distinto.",
+      "Die 36 Fahrerweltmeister von 1950 bis zum bestätigten Titel 2026. Jeder Fahrer zählt einmal, auch bei mehreren Titeln. Die Konstrukteurs-WM ist eine eigene Wertung.",
+    ),
+    emoji: "🏁", count: 36, seconds: 240, category: languages("Motorsport", "Sport auto", "Automovilismo", "Motorsport"),
+  },
+  {
+    id: "french-department-prefectures",
+    slug: languages("french-department-capitals-quiz", "quiz-prefectures-departements-francais", "quiz-capitales-departamentos-franceses", "hauptorte-franzoesischer-departements-quiz"),
+    title: languages("French Department Capitals Quiz: All 101", "Quiz des 101 chefs-lieux de départements français", "Quiz de las 101 capitales departamentales de Francia", "Frankreich-Quiz: 101 Hauptorte der Départements"),
+    description: languages(
+      "Name the official administrative capitals of all 101 French departments in ten minutes. Use each department’s name and code as your clue.",
+      "Retrouve les 101 chefs-lieux des départements français en dix minutes. Le nom et le numéro du département servent d’indices. Outre-mer inclus.",
+      "Adivina en diez minutos las capitales administrativas de los 101 departamentos franceses, incluidos los de ultramar, a partir de sus nombres y códigos.",
+      "Finde in zehn Minuten die 101 amtlichen Hauptorte der französischen Départements. Name und Nummer sind deine Hinweise. Mit den Übersee-Départements.",
+    ),
+    scope: languages(
+      "The 101 administrative seats listed in the 2026 Insee register. For Val-d’Oise the answer is the official chief town. The prefecture’s offices are in Cergy.",
+      "Les 101 chefs-lieux du Code officiel géographique 2026 de l’Insee. Pour le Val-d’Oise, le quiz demande le chef-lieu officiel. Les services de la préfecture sont à Cergy.",
+      "Las 101 capitales oficiales del registro geográfico de 2026 del Insee. Para Val-d’Oise se pide la capital oficial. Los servicios de la prefectura están en Cergy.",
+      "Die 101 amtlichen Hauptorte aus dem geografischen Verzeichnis 2026 des Insee. Für Val-d’Oise ist der offizielle Hauptort gefragt. Die Präfekturverwaltung sitzt in Cergy.",
+    ),
+    emoji: "📍", count: 101, seconds: 600, category: geography,
+  },
+  {
     id: "countries-bordering-france",
     slug: languages("countries-bordering-france-quiz", "quiz-pays-frontaliers-france", "quiz-paises-fronterizos-francia", "nachbarlaender-frankreichs-quiz"),
     title: languages("Countries Bordering France Quiz: All 11", "Quiz des 11 pays frontaliers de la France", "Quiz de los 11 países fronterizos con Francia", "Quiz: Die 11 Nachbarländer Frankreichs"),

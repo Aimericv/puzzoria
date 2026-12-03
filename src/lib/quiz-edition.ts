@@ -40,7 +40,18 @@ const hostsCopy = {
   next: languages("Next clue", "Indice suivant", "Siguiente pista", "Nächster Hinweis"),
 };
 
+const prefectureCopy = {
+  ready: languages(
+    "Name the official administrative seat of the selected department. Choose another department or skip ahead whenever you want.",
+    "Saisis le chef-lieu officiel du département sélectionné. Choisis un autre département ou passe au suivant quand tu veux.",
+    "Escribe la capital administrativa oficial del departamento seleccionado. Puedes elegir otro departamento o pasar al siguiente.",
+    "Gib den amtlichen Hauptort zum gewählten Département ein. Wähle ein anderes Département oder springe zum nächsten.",
+  ),
+  next: languages("Next department", "Département suivant", "Siguiente departamento", "Nächstes Département"),
+};
+
 export function quizSelectionCopy(topic?: string) {
+  if (topic === "french-department-prefectures") return prefectureCopy;
   if (topic === "world-cup-hosts-by-edition") return hostsCopy;
   if (topic === "copa-america-winners") return editionCopy;
   if (topic === "flags-europe") return flagCopy;
