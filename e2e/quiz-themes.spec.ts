@@ -12,7 +12,7 @@ for(const locale of locales){
     const context=await browser.newContext({baseURL,javaScriptEnabled:false}),page=await context.newPage();
     try{
       await page.goto(`/${locale}/quiz`);
-      for(const theme of quizThemes)await expect(page.locator(`.quiz-theme-nav a[href="${quizThemePath(locale,theme)}"]`)).toBeVisible();
+      for(const theme of quizThemes)await expect(page.locator(`[data-quiz-catalogue] a[href="${quizThemePath(locale,theme)}"]`)).toBeVisible();
       for(const theme of quizThemes){
         const response=await page.goto(quizThemePath(locale,theme));expect(response?.status()).toBe(200);
         await expect(page.locator('h1')).toHaveText(theme.title[locale]);await expect(page).toHaveTitle(theme.title[locale]+" | Puzzoria");
@@ -36,6 +36,23 @@ for(const locale of locales){
     }finally{await context.close();}
   });
 }
+test("Quiz menu opens the category catalogue after an active game and keeps the saved round", async ({page}) => {
+  const topic = quizTopics.find(t => t.id === "planets")!;
+  const copy = kt("fr");
+  await page.goto(quizTopicPath("fr", topic));
+  await page.getByRole("button", {name:measurementCopy("fr").decline, exact:true}).click();
+  await page.getByRole("button", {name:copy.start, exact:true}).click();
+  const id = await page.locator("[data-game-root]").getAttribute("data-challenge-id");
+  await page.getByRole("navigation", {name:"Puzzoria"}).getByRole("link", {name:"Quiz", exact:true}).click();
+  await expect(page).toHaveURL(/\/fr\/quiz$/);
+  await expect(page.locator("[data-quiz-catalogue]")).toBeInViewport({ratio:1});
+  await expect(page.locator("[data-game-root]")).toHaveCount(0);
+  await page.locator('[data-quiz-catalogue] a[href="/fr/quiz?category=science"]').click();
+  await expect(page.getByRole("heading", {name:"Sciences", exact:true})).toBeVisible();
+  await page.locator(`.quiz-topic-card[href="${quizTopicPath("fr", topic)}"]`).click();
+  await expect(page.locator("[data-game-root]")).toHaveAttribute("data-challenge-id", id!);
+  await expect(page.getByRole("textbox", {name:copy.answer})).toBeVisible();
+});
 test('theme to quiz journey: clear Play, editorial visible, timer and manual answer intact',async({page},info)=>{
   const theme=quizThemes[0];await page.goto(quizThemePath('fr',theme));
   await page.getByRole('button',{name:measurementCopy('fr').decline,exact:true}).click();

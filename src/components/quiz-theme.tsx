@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { quizTopics, quizTopicPath } from "@/lib/knowledge-catalog";
-import { quizThemes, quizThemePath, type QuizTheme } from "@/lib/quiz-themes";
+import { quizCategories, quizCategoryPath, type QuizTheme } from "@/lib/quiz-themes";
 import { quizEditorial, quizEditorialLabels } from "@/lib/quiz-editorial";
 import { kt } from "@/lib/knowledge-i18n";
 import { gamePath } from "@/lib/i18n";
@@ -19,37 +19,38 @@ const copy = {
 export function QuizThemeNav({ locale, selected }: { locale: Locale; selected?: string }) {
   return <nav className="quiz-theme-nav" aria-label={copy[locale].themes}>
     <Link href={`/${locale}/quiz`}>{copy[locale].all}</Link>
-    {quizThemes.map(theme => <Link key={theme.id} href={quizThemePath(locale, theme)} aria-current={selected === theme.id ? "page" : undefined}>{theme.emoji} {theme.name[locale]}</Link>)}
+    {quizCategories.map(category => <Link key={category.id} href={quizCategoryPath(locale, category)} aria-current={selected === category.id ? "page" : undefined}>{category.icon} {category.name[locale]}</Link>)}
   </nav>;
 }
 
 export function QuizThemePage({ locale, theme }: { locale: Locale; theme: QuizTheme }) {
   const m = copy[locale];
   const first = quizTopics.find(t => t.id === theme.groups[0].topics[0])!;
-  return <>
+  return <div className="quiz-category-page">
     <StructuredData value={quizThemeStructuredData(locale, theme)} />
-    <QuizThemeNav locale={locale} selected={theme.id} />
+    <Link className="quiz-catalogue-back" href={gamePath(locale, "quiz")}>← {m.all}</Link>
     <header className={`quiz-theme-heading ${theme.id}`}>
       <span className="quiz-theme-symbol" aria-hidden="true">{theme.emoji}</span>
       <div><h1>{theme.title[locale]}</h1><p>{theme.description[locale]}</p><Link className="quiz-theme-play quiz-quick-start" data-quiz-quick-start href={quizTopicPath(locale, first)}>{m.play} · {first.title[locale]} →</Link></div>
     </header>
-    <p className="quiz-theme-intro">{theme.intro[locale]}</p>
     <nav className="quiz-theme-sections" aria-label={m.themes}>{theme.groups.map((group, i) => <a key={i} href={`#quiz-group-${i}`}>{group.title[locale]}</a>)}</nav>
     {theme.groups.map((group, i) => <section className="quiz-theme-group" id={`quiz-group-${i}`} key={i}>
-      <h2>{group.title[locale]}</h2><p>{group.text[locale]}</p>
+      <h2>{group.title[locale]}</h2>
       <div className="quiz-topic-grid">{group.topics.map(id => {
         const topic = quizTopics.find(t => t.id === id)!;
         return <Link key={id} href={quizTopicPath(locale, topic)} className="quiz-topic-card quiz-theme-card">
           <span className="quiz-topic-emoji" aria-hidden="true">{topic.emoji}</span>
-          <span><strong>{topic.title[locale]}</strong><span>{topic.description[locale]}</span><span>{topic.count} {kt(locale).total.toLocaleLowerCase(locale)} · {topic.seconds} s</span><b className="quiz-theme-play">{m.play} →</b></span>
+          <span><strong>{topic.title[locale]}</strong><span>{topic.count} {kt(locale).total.toLocaleLowerCase(locale)} · {topic.seconds} s</span></span>
         </Link>;
       })}</div>
     </section>)}
     {theme.id === "football" && <section className="quiz-career-link"><h2>{m.career}</h2><p>{m.careerText}</p><Link className="primary-button" href={gamePath(locale, "football")}>{m.play} →</Link></section>}
     {theme.id === "football" && <FootballProfileLinks locale={locale} />}
-    <section className="quiz-editorial"><h2>{theme.methodTitle[locale]}</h2><p>{theme.method[locale]}</p></section>
+    <section className="quiz-editorial"><h2>{theme.methodTitle[locale]}</h2><p>{theme.intro[locale]}</p><p>{theme.method[locale]}</p>
+      {theme.groups.map(group => <div key={group.title.en}><h3>{group.title[locale]}</h3><p>{group.text[locale]}</p></div>)}
+    </section>
     <QuizThemeNav locale={locale} selected={theme.id} />
-  </>;
+  </div>;
 }
 
 export function QuizEditorial({ locale, topicId }: { locale: Locale; topicId: string }) {

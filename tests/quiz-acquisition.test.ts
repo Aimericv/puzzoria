@@ -13,7 +13,8 @@ import {replayKnowledge} from "../src/lib/knowledge-play";
 import {locales} from "../src/lib/types";
 import {localizedPath} from "../src/lib/locale-path";
 import {measurementPage} from "../src/lib/measurement";
-import {QuizTopics} from "../src/components/quiz-topics";
+import {QuizCatalogue} from "../src/components/quiz-topics";
+import {quizCategories, quizCategoryPath} from "../src/lib/quiz-themes";
 import {database,closeDatabase} from "../src/lib/server/database";
 import {createRun,beginRun,ownedRun,submitRun,getRun} from "../src/lib/server/play";
 import {quizAnalytics} from "../src/lib/server/quiz-analytics";
@@ -142,8 +143,11 @@ it("adds sixteen complete four-language playable topics without exposing answers
    for(const next of locales)expect(localizedPath(path,locale,next)).toBe(quizTopicPath(next,t));
    expect(measurementPage(path+"?answer=DO-NOT-STORE")).toEqual({page:path,locale,game:"quiz",mode:"practice"});
   }
-  const html=renderToStaticMarkup(QuizTopics({locale}));for(const path of paths)expect(html).toContain(`href="${path}"`);
+  const html = renderToStaticMarkup(QuizCatalogue({ locale }));
+  expect(html).not.toContain('class="quiz-topic-card"');
+  for (const category of quizCategories) expect(html).toContain(`href="${quizCategoryPath(locale, category)}"`);
  }
+ expect(quizCategories.flatMap(category => category.topics.map(topic => topic.id)).sort()).toEqual(quizTopics.map(topic => topic.id).sort());
 });
 it("keeps the football honours decks playable, localized and free from ambiguous answers", () => {
  const ballotYears = Array.from({ length: 27 }, (_, i) => String(2000 + i)).filter(year => year !== "2020");
