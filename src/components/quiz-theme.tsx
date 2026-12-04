@@ -28,7 +28,7 @@ export function QuizThemePage({ locale, theme }: { locale: Locale; theme: QuizTh
   const first = quizTopics.find(t => t.id === theme.groups[0].topics[0])!;
   return <div className="quiz-category-page">
     <StructuredData value={quizThemeStructuredData(locale, theme)} />
-    <QuizThemeNav locale={locale} selected={theme.id} />
+    <Link className="quiz-catalogue-back" href={gamePath(locale, "quiz")}>← {m.all}</Link>
     <header className={`quiz-theme-heading ${theme.id}`}>
       <span className="quiz-theme-symbol" aria-hidden="true">{theme.emoji}</span>
       <div><h1>{theme.title[locale]}</h1><p>{theme.description[locale]}</p><Link className="quiz-theme-play quiz-quick-start" data-quiz-quick-start href={quizTopicPath(locale, first)}>{m.play} · {first.title[locale]} →</Link></div>

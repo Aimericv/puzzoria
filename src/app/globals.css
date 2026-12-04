@@ -179,7 +179,7 @@
 .quiz-catalogue-heading h1 { margin: 0 0 5px; font-size: clamp(1.65rem, 3vw, 2.4rem); }
 .quiz-catalogue-heading p { color: var(--muted); font-size: .94rem; }
 .quiz-catalogue-back { display: inline-block; margin-bottom: 10px; color: #244eac; font-size: .86rem; }
-.page-container:has(> .quiz-catalogue-heading) { padding-top: clamp(20px, 3vw, 38px); }
+.page-container:has(> :is(.quiz-catalogue-heading, .quiz-category-page)) { padding-top: clamp(20px, 3vw, 38px); }
 .quiz-category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .quiz-category-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
@@ -191,7 +191,6 @@
 .quiz-category-card strong { display: block; font-family: var(--heading); font-size: .93rem; line-height: 1.25; overflow-wrap: anywhere; }
 .quiz-category-card small { display: block; margin-top: 3px; color: var(--muted); font-size: .75rem; }
 .quiz-category-arrow { color: var(--blue); }
-.quiz-category-page > .quiz-theme-nav:first-of-type { margin: 0 0 14px; }
 .quiz-category-page .quiz-theme-heading { padding: clamp(14px, 2vw, 24px); }
 .quiz-category-page .quiz-theme-sections { margin: 12px 0 0; }
 .quiz-category-page .quiz-theme-group { margin: 20px 0; }
