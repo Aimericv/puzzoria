@@ -66,6 +66,7 @@ test("category search tolerates a typo, narrows results and clears on mobile", a
   await input.fill("drapeaux eurpe");
   await expect(results).toHaveCount(1);
   await expect(results.first()).toHaveAttribute("href", quizTopicPath(locale, flags));
+  await expect(results.first()).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("status").filter({ hasText: "1 quiz trouvé" })).toBeVisible();
   await input.fill("xyzxyz123");
   await expect(results).toHaveCount(0);

@@ -37,12 +37,12 @@ export function QuizThemePage({ locale, theme }: { locale: Locale; theme: QuizTh
     <Link className="quiz-catalogue-back" href={gamePath(locale, "quiz")}>← {m.all}</Link>
     <header className={`quiz-theme-heading ${theme.id}`}>
       <span className="quiz-theme-symbol" aria-hidden="true">{theme.emoji}</span>
-      <div><h1>{theme.title[locale]}</h1><p>{theme.description[locale]}</p><Link className="quiz-theme-play quiz-quick-start" data-quiz-quick-start href={quizTopicPath(locale, first)}>{m.play} · {first.title[locale]} →</Link></div>
+      <div><h1>{theme.title[locale]}</h1><Link className="quiz-theme-play quiz-quick-start" data-quiz-quick-start href={quizTopicPath(locale, first)}>{m.play} · {first.title[locale]} →</Link></div>
     </header>
     <QuizSearchList locale={locale} categoryId={theme.id} groups={groups} navigationLabel={m.themes} />
     {theme.id === "football" && <section className="quiz-career-link"><h2>{m.career}</h2><p>{m.careerText}</p><Link className="primary-button" href={gamePath(locale, "football")}>{m.play} →</Link></section>}
     {theme.id === "football" && <FootballProfileLinks locale={locale} />}
-    <section className="quiz-editorial"><h2>{theme.methodTitle[locale]}</h2><p>{theme.intro[locale]}</p><p>{theme.method[locale]}</p>
+    <section className="quiz-editorial"><h2>{theme.methodTitle[locale]}</h2><p>{theme.description[locale]}</p><p>{theme.intro[locale]}</p><p>{theme.method[locale]}</p>
       {theme.groups.map(group => <div key={group.title.en}><h3>{group.title[locale]}</h3><p>{group.text[locale]}</p></div>)}
     </section>
     <QuizThemeNav locale={locale} selected={theme.id} />
