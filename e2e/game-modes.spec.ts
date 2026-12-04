@@ -3,6 +3,7 @@ import { gameIds, catalogGameIds, locales } from "../src/lib/types";
 import { gamePath, t } from "../src/lib/i18n";
 import { hasDaily, dailyGoal } from "../src/lib/game-modes";
 import { rt } from "../src/lib/retention-i18n";
+import { practicePath } from "../src/lib/play-path";
 
 test("Word variants share one catalogue entry and daily modes agree across languages and APIs", async ({
   page,
@@ -30,7 +31,7 @@ test("Word variants share one catalogue entry and daily modes agree across langu
     await expect(page.locator(`.game-card.word a[href="${gamePath(locale, "rareword")}"]`)).toHaveText(`${t(locale).rarewordName} →`);
     await expect(page.locator(".ad-slot")).toHaveCount(0);
     for (const game of gameIds) {
-      await page.goto(gamePath(locale, game));
+      await page.goto(game === "quiz" ? practicePath(locale, game) : gamePath(locale, game));
       if (hasDaily(game)) {
         await expect(page.locator(".mode-nav")).toBeVisible();
         await expect(page.locator(".mode-intro")).toHaveText(

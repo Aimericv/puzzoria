@@ -2,9 +2,9 @@ import Link from "next/link";
 import { quizTopics, quizTopicPath } from "@/lib/knowledge-catalog";
 import { kt } from "@/lib/knowledge-i18n";
 import { quizTopicStructuredData } from "@/lib/knowledge-seo";
-import { QuizTopics } from "@/components/quiz-topics";
+import { QuizCatalogue, QuizTopics } from "@/components/quiz-topics";
 import { QuizThemeNav, QuizThemePage, QuizEditorial } from "@/components/quiz-theme";
-import { resolveQuizTheme } from "@/lib/quiz-themes";
+import { quizCategories, resolveQuizTheme } from "@/lib/quiz-themes";
 import { quizThemeMetadata } from "@/lib/knowledge-seo";
 import { quizEditorial } from "@/lib/quiz-editorial";
 import { mapCopy } from "@/lib/map-i18n";
@@ -51,7 +51,16 @@ import {
   dailyDifficulties,
 } from "@/lib/game-modes";
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ locale: string; segments: string[] }> };
+type Props = {
+  params: Promise<{ locale: string; segments: string[] }>;
+  searchParams: Promise<{ category?: string | string[] }>;
+};
+const isQuizCatalogue = (segments: string[]) => segments.length === 1 && segments[0] === "quiz";
+
+async function selectedQuizCategory(searchParams: Props["searchParams"]) {
+  const { category } = await searchParams;
+  return quizCategories.find(group => !group.theme && group.id === category);
+}
 function resolve(
   locale: string,
   segments: string[],
@@ -102,7 +111,7 @@ function resolve(
     permanentRedirect(gamePath(locale, "sudoku"));
   return { locale, game, date, difficulty, archived, practice, ...(topic ? {quizCategory:topic.id} : {}) };
 }
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const p = await params;
   if (isLocale(p.locale)) {
     const profile = resolveFootballProfile(p.locale, p.segments);
@@ -148,7 +157,7 @@ export async function generateMetadata({ params }: Props) {
       },
       robots: { index: false, follow: true },
     };
-  return gameMetadata(
+  const metadata = gameMetadata(
     r.locale,
     r.game,
     r.archived ? r.date : undefined,
@@ -156,8 +165,13 @@ export async function generateMetadata({ params }: Props) {
       ? r.difficulty
       : undefined,
   );
+  if (isQuizCatalogue(p.segments)) {
+    const category = await selectedQuizCategory(searchParams);
+    if (category) return { ...metadata, title: `${category.name[r.locale]} | Puzzoria`, robots: { index: false, follow: true } };
+  }
+  return metadata;
 }
-export default async function GamePage({ params }: Props) {
+export default async function GamePage({ params, searchParams }: Props) {
   const p = await params;
   if (isLocale(p.locale)) {
     const profile = resolveFootballProfile(p.locale, p.segments);
@@ -170,6 +184,7 @@ export default async function GamePage({ params }: Props) {
   const { locale, game, date, difficulty, archived, practice } = r,
     m = t(locale),
     meta = registry[game];
+  if (isQuizCatalogue(p.segments)) return <QuizCatalogue locale={locale} category={await selectedQuizCategory(searchParams)} />;
   const topic = r.quizCategory ? quizTopics.find(t => t.id === r.quizCategory) : undefined;
   const quizPage = game === "quiz";
   const modeLabel = practice ? rt(locale).practice : archived ? m.archiveGame : pg(locale).daily;
@@ -390,7 +405,7 @@ export default async function GamePage({ params }: Props) {
         {topic?.scope && <p className="quiz-page-scope" data-quiz-scope>{topic.scope[locale]}</p>}
         {topic?.format === "map" && <p className="quiz-page-scope">{mapCopy(locale).intro}</p>}
         <QuizThemeNav locale={locale}/>
-        <QuizTopics locale={locale} selected={r.quizCategory}/>
+        {r.quizCategory && <QuizTopics locale={locale} selected={r.quizCategory}/>}
       </>}
       {r.quizCategory && <QuizEditorial locale={locale} topicId={r.quizCategory}/>}
       {(!r.quizCategory || !quizEditorial[r.quizCategory]) && <GameGuide locale={locale} game={game} />}

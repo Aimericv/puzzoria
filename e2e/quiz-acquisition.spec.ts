@@ -1,7 +1,7 @@
 import {expect,test} from "@playwright/test";
 import {expandedQuizTopics} from "../src/lib/quiz-expansion";
-import {quizTopic,quizTopicPath,quizTopics} from "../src/lib/knowledge-catalog";
-import {quizThemePath,themeForTopic} from "../src/lib/quiz-themes";
+import {quizTopic,quizTopicPath} from "../src/lib/knowledge-catalog";
+import {quizCategories,quizCategoryForTopic,quizCategoryPath,quizThemePath,themeForTopic} from "../src/lib/quiz-themes";
 import {locales} from "../src/lib/types";
 import {kt} from "../src/lib/knowledge-i18n";
 import {rt} from "../src/lib/retention-i18n";
@@ -85,17 +85,30 @@ for(const locale of locales){
   }
   await seeAll.click();
   await expect(page).toHaveURL(new URL(catalogue, page.url()).href);
-  for (const {topic} of latest) await expect(page.locator(`.quiz-topic-card[href="${quizTopicPath(locale, topic)}"]`)).toBeVisible();
+  await expect(page.locator('[data-quiz-catalogue] a')).toHaveCount(quizCategories.length);
+  await expect(page.locator('[data-quiz-catalogue]')).toBeInViewport({ratio:1});
+  await expect(page.locator('[data-game-root]')).toHaveCount(0);
   await page.goto(home);
   await quizMenu.click();
   await expect(page).toHaveURL(new URL(catalogue, page.url()).href);
   await expect(quizMenu).toHaveAttribute("aria-current", "page");
+  for (const card of await page.locator('[data-quiz-catalogue] a').all()) await expect(card).toBeInViewport({ratio:1});
  });
  test(`quiz acquisition pages in ${locale}: all new pages have useful server HTML, matching metadata and translated links`,async({browser,baseURL})=>{
   test.setTimeout(180000);
   const context=await browser.newContext({baseURL,javaScriptEnabled:false});const page=await context.newPage();
   try{
-   await page.goto(`/${locale}/quiz`);await expect(page.locator('.quiz-topic-card')).toHaveCount(quizTopics.length);
+   await page.goto(`/${locale}/quiz`);
+   await expect(page.locator('[data-quiz-catalogue] a')).toHaveCount(quizCategories.length);
+   await expect(page.locator('.quiz-topic-card')).toHaveCount(0);
+   for (const category of quizCategories) {
+    const path = quizCategoryPath(locale, category);
+    await expect(page.locator(`[data-quiz-catalogue] a[href="${path}"]`)).toBeVisible();
+    await page.goto(path);
+    await expect(page.locator('.quiz-theme-card, [data-quiz-category] .quiz-topic-card')).toHaveCount(category.topics.length);
+    for (const topic of category.topics) await expect(page.locator(`.quiz-topic-card[href="${quizTopicPath(locale, topic)}"]`)).toBeVisible();
+    await page.goto(`/${locale}/quiz`);
+   }
    for(const topic of [...expandedQuizTopics, ...southAmericanTopics, ...europeanTopics, ...newBorderAndHostTopics, ...newF1AndPrefectureTopics, ...[...honours, ...referenceTopics, ...regionalTopics, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
     const response=await page.goto(quizTopicPath(locale,topic));expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(topic.title[locale]);await expect(page).toHaveTitle(new RegExp('Puzzoria'));
@@ -373,7 +386,7 @@ for(const locale of locales){
    const copy = kt(locale);
    const theme = themeForTopic(topic.id);
    const path = quizTopicPath(locale, topic);
-   await page.goto(theme ? quizThemePath(locale, theme) : `/${locale}/quiz`);
+   await page.goto(quizCategoryPath(locale, quizCategoryForTopic(topic.id)!));
    await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
    await page.locator(`${theme ? ".quiz-theme-card" : ".quiz-topic-card"}[href="${path}"]`).click();
    await expect(page).toHaveURL(new URL(path, page.url()).href);

@@ -52,6 +52,28 @@ export function resolveQuizTheme(locale: Locale, segments: readonly string[]) {
 export const themeTopicIds = (theme: QuizTheme): readonly string[] => theme.groups.flatMap(group => [...group.topics]);
 export const themeForTopic = (id: string) => quizThemes.find(theme => themeTopicIds(theme).includes(id));
 
+const categoryOrder = ["Geography", "Football", "Science", "General knowledge", "Motorsport", "Literature", "Mythology"];
+const categoryIcons: Record<string, string> = {
+  Geography: "🌍", Football: "⚽", Science: "🔬", "General knowledge": "💡",
+  Motorsport: "🏁", Literature: "📚", Mythology: "⚡",
+};
+const categoryNames = new Set(quizTopics.map(topic => topic.category.en));
+export const quizCategories = [...categoryOrder, ...categoryNames].filter((name, index, names) =>
+  categoryNames.has(name) && names.indexOf(name) === index,
+).map(name => {
+  const id = name.toLowerCase().replaceAll(" ", "-");
+  const topics = quizTopics.filter(topic => topic.category.en === name);
+  const theme = quizThemes.find(entry => entry.id === id);
+  return { id, name: theme?.name ?? topics[0].category, icon: categoryIcons[name] ?? topics[0].emoji, theme, topics };
+});
+
+export type QuizCategory = typeof quizCategories[number];
+export const quizCategoryPath = (locale: Locale, category: QuizCategory) => category.theme
+  ? quizThemePath(locale, category.theme)
+  : `/${locale}/quiz?category=${category.id}`;
+
+export const quizCategoryForTopic = (id: string) => quizCategories.find(category => category.topics.some(topic => topic.id === id));
+
 // Editorial neighbours follow the task a player has just practised, not catalogue order.
 const related: Record<string, string[]> = {
   "world-capitals": ["countries-world", "europe-capitals", "capitals-africa", "capitals-south-america"],
