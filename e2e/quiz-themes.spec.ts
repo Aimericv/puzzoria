@@ -53,6 +53,30 @@ test("Quiz menu opens the category catalogue after an active game and keeps the 
   await expect(page.locator("[data-game-root]")).toHaveAttribute("data-challenge-id", id!);
   await expect(page.getByRole("textbox", {name:copy.answer})).toBeVisible();
 });
+
+test("category search tolerates a typo, narrows results and clears on mobile", async ({ page }) => {
+  const locale = "fr";
+  const flags = quizTopics.find(topic => topic.id === "flags-europe")!;
+  await page.addInitScript(() => localStorage.setItem("puzzoria:measurement-choice", "no"));
+  await page.goto(quizThemePath(locale, quizThemes[0]));
+  const input = page.getByRole("searchbox", { name: "Rechercher un quiz" });
+  const results = page.locator("[data-quiz-category='geography'] .quiz-theme-card");
+  await expect(input).toBeInViewport();
+  await expect(results).toHaveCount(themeTopicIds(quizThemes[0]).length);
+  await input.fill("drapeaux eurpe");
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toHaveAttribute("href", quizTopicPath(locale, flags));
+  await expect(page.getByRole("status").filter({ hasText: "1 quiz trouvé" })).toBeVisible();
+  await input.fill("xyzxyz123");
+  await expect(results).toHaveCount(0);
+  await expect(page.getByText("Aucun quiz trouvé. Essaie un autre mot-clé.")).toBeVisible();
+  await page.getByRole("button", { name: "Effacer la recherche" }).click();
+  await expect(input).toBeFocused();
+  await expect(results).toHaveCount(themeTopicIds(quizThemes[0]).length);
+  await page.goto("/fr/quiz?category=science");
+  await expect(page.getByRole("searchbox", { name: "Rechercher un quiz" })).toHaveCount(0);
+  await expect(page.locator("[data-quiz-category='science'] .quiz-topic-card")).toHaveCount(3);
+});
 test('theme to quiz journey: clear Play, editorial visible, timer and manual answer intact',async({page},info)=>{
   const theme=quizThemes[0];await page.goto(quizThemePath('fr',theme));
   await page.getByRole('button',{name:measurementCopy('fr').decline,exact:true}).click();
