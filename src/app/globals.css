@@ -92,6 +92,10 @@
 .quiz-editorial h2, .quiz-career-link h2 { font-size: 1.12rem; margin: 0 0 12px; }
 .quiz-editorial p, .quiz-career-link p { color: #596479; line-height: 1.8; font-size: .9rem; margin: 0; }
 .quiz-career-link .primary-button { margin-top: 18px; }
+.quiz-worksheet { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding: 18px; margin: 24px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 100px; }
+.quiz-worksheet h2 { font-size: 1.05rem; margin: 0 0 4px; }
+.quiz-worksheet p { color: #596479; font-size: .9rem; margin: 0; }
+.quiz-worksheet a { text-decoration: none; }
 .quiz-editorial-sources { padding-top: 18px; border-top: 1px solid var(--line); }
 .quiz-editorial-sources h3 { font-size: .85rem; margin: 0 0 10px; }
 .quiz-editorial-sources ul { display: flex; flex-wrap: wrap; gap: 10px 24px; list-style: none; padding: 0; margin: 0; }

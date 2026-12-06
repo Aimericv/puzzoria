@@ -404,6 +404,17 @@ export default async function GamePage({ params, searchParams }: Props) {
       {quizPage && <>
         {topic?.scope && <p className="quiz-page-scope" data-quiz-scope>{topic.scope[locale]}</p>}
         {topic?.format === "map" && <p className="quiz-page-scope">{mapCopy(locale).intro}</p>}
+        {locale === "fr" && topic?.id === "countries-bordering-france" && (
+          <section className="quiz-worksheet" id="fiche-frontieres" aria-labelledby="fiche-frontieres-title">
+            <div>
+              <h2 id="fiche-frontieres-title">Fiche à imprimer</h2>
+              <p>Trois cartes à compléter et leur corrigé sur deux pages A4.</p>
+            </div>
+            <a className="secondary-button" href="/ressources/fiche-frontieres-francaises.pdf" download>
+              Télécharger la fiche (PDF)
+            </a>
+          </section>
+        )}
         <QuizThemeNav locale={locale}/>
         {r.quizCategory && <QuizTopics locale={locale} selected={r.quizCategory}/>}
       </>}
