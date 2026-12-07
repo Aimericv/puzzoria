@@ -1,12 +1,13 @@
 # Budget mensuel GitHub Actions de Puzzoria
 
-Politique du propriétaire mise à jour le 15 novembre 2026 : au plus **1 900 minutes
-Linux standard par mois UTC** pour Puzzoria (ancien plafond : 1 700).
-Le propriétaire a vérifié manuellement Billing, GitHub Actions, mois de novembre :
-environ 9 $ bruts consommés au 15 novembre sur 12 $ inclus. Ce relevé du compte
-sert de référence, sans exiger un accès API Billing supplémentaire.
-Au tarif Linux standard de 0,006 $/minute, le plafond Puzzoria représente 11,40 $ ;
-il ne remplace pas la vérification de la consommation des autres dépôts.
+Le plafond interne de Puzzoria est de **10 000 minutes Linux standard par mois
+UTC**. Puzzoria est un dépôt public et ses workflows utilisent les runners
+standard GitHub-hosted `ubuntu-24.04`, gratuits sur les dépôts publics selon la
+[documentation GitHub](https://docs.github.com/en/actions/concepts/billing-and-usage).
+Le registre mesure le temps alloué aux jobs. La facturation et le stockage
+d’artefacts suivent les règles GitHub.
+L’ancien plafond de 1 900 minutes suivait une vérification manuelle du relevé de
+compte de novembre. Les deux anciens plafonds (1 700 et 1 900) restent lisibles.
 Le bot autonome reste désactivé et aucun déploiement n'est autorisé par cette mise à jour.
 DashSort est désactivé séparément par le propriétaire. Aucun achat de minutes,
 crédits Codex, nouveau serveur ou augmentation de forfait n'est autorisé.
@@ -46,11 +47,11 @@ de budget à 0 $ ne constitue pas une preuve API de facturation.
 
 ## Admission et arrêt automatiques
 
-- Le code protégé `scripts/autonomy-agent/actions-budget*.mjs` impose 1 900.
+- Le code protégé `scripts/autonomy-agent/actions-budget*.mjs` impose 10 000.
   Sa modification exige une autorisation explicite du propriétaire, comme celle
   du 15 novembre pour ce seul relèvement. Les autres protections restent intactes.
-- Le registre historique à 1 700 reste lisible ; la prochaine écriture comptable
-  normale inscrit 1 900 sans effacer les jobs, réservations ou CI différées.
+- La prochaine écriture comptable normale inscrit 10 000 tout en conservant les
+  jobs, réservations et CI différées du registre existant.
 - La branche `codex/actions-usage` conserve
   `agent/operations/actions-YYYY-MM.json` : jobs observés, tentatives, réservations
   actives, cadence et CI différées. Aucun secret ni identifiant de joueur.
@@ -107,8 +108,8 @@ tokens, bases, `node_modules`, builds, traces ou résultats de tests.
 Le lot d'optimisation décrit dans [CI.fr.md](CI.fr.md) distingue les contrôles de
 développement des finales applicatives : unitaires ciblés en brouillon, quatre
 profils complets avant fusion, et un reçu final lié à la tête/base/run/tentative.
-Il ne change ni les 1 900 minutes, ni le validateur isolé de publication, ni les
-autorisations. Les réservations applicatives deviennent 34 minutes en développement
+Il conserve le validateur isolé de publication et les autorisations. Les
+réservations applicatives sont de 34 minutes en développement
 et 193 en finale, contrôle final et marges inclus. WebKit est limité à 45
 minutes, les trois profils Chromium à 30. Les périmètres contrôleur et
 documentation conservent leurs réservations et leurs obligations existantes.

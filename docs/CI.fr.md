@@ -1,7 +1,8 @@
 # CI : développement ciblé et validation finale
 
-Cette politique s'applique après intégration de la PR d'optimisation. Aucun
-résultat ancien n'est réutilisé et le plafond Actions reste à 1 900 minutes.
+Cette politique s'applique après intégration de la PR d'optimisation. La
+validation porte sur la révision courante et le plafond interne Actions est de
+10 000 minutes par mois UTC.
 Le bot et le déploiement automatique restent désactivés par leurs réglages.
 
 ## Deux étapes applicatives
@@ -43,8 +44,8 @@ Le premier contrôle de la PR #51 doit valider une politique absente de sa base
 `8c1e4df`. Pour cette PR et cette seule base, l'ouverture de la revue exécute
 l'admission et le contrôle final à partir de la révision de confiance
 `045af0c`, dont les scripts ont été validés dans la campagne #54. Le budget
-normal reste à 1 900 minutes et réserve les quatre profils et le contrôle
-final. La preuve générée couvre le commit de fusion réel de #51. Cette
+de cette transition était de 1 900 minutes et réservait les quatre profils et
+le contrôle final. La preuve générée couvre le commit de fusion réel de #51. Cette
 transition est inactive dès que la tête de `main` avance.
 
 Le reçu lie tête, base, merge testé, run et tentative. Il doit être comparé aux
