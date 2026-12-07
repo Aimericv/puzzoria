@@ -123,6 +123,28 @@ export const quizEditorial: Record<string, Guide> = {
       { name: "Insee · Département de Mayotte (976)", url: "https://www.insee.fr/fr/metadonnees/geographie/departement/976-mayotte" },
     ],
   },
+  "capitals-asia": {
+    method: l(
+      "Start with a region you know well. If you draw a blank on the five Central Asian capitals, practise those pairs together in the correction and try again.",
+      "Commence par la région que tu connais le mieux. Si tu bloques sur les cinq capitales d’Asie centrale, révise ces cinq couples pays-capitale dans le corrigé avant de rejouer.",
+      "Empieza por la región que mejor conozcas. Si te cuestan las cinco capitales de Asia Central, repasa esos cinco pares de país y capital en la corrección antes de volver a jugar.",
+      "Beginne mit der Region, die du am besten kennst. Wenn dir die fünf Hauptstädte Zentralasiens fehlen, lerne diese Länder und Städte in der Auflösung als Gruppe und versuche es erneut.",
+    ),
+    pitfall: l(
+      "Malaysia asks for the national capital, and Sri Lanka for the seat of parliament. For Indonesia, the clue asks for the December 2026 seat of government. Israel and Palestine each follow their own designation; Jerusalem’s status is disputed.",
+      "Pour la Malaisie, cherche la capitale nationale et pour le Sri Lanka, le siège du Parlement. L’Indonésie demande le siège du gouvernement en décembre 2026. Pour Israël et la Palestine, le quiz suit la désignation de chacun. Le statut de Jérusalem est contesté.",
+      "Para Malasia se pide la capital nacional y para Sri Lanka, la sede del Parlamento. Para Indonesia se pide la sede del Gobierno en diciembre de 2026. Israel y Palestina siguen sus respectivas designaciones. El estatus de Jerusalén está en disputa.",
+      "Für Malaysia ist die nationale Hauptstadt gefragt, für Sri Lanka der Parlamentssitz. Für Indonesien zählt der Regierungssitz im Dezember 2026. Bei Israel und Palästina gilt die jeweilige eigene Benennung. Jerusalems Status ist umstritten.",
+    ),
+    sources: [
+      { name: "United Nations · M49 geographical regions", url: "https://unstats.un.org/unsd/methodology/m49/overview/" },
+      { name: "United Nations · World Statistics Pocketbook 2025", url: "https://unstats.un.org/UNSDWebsite/publications/pocketbook/world-stats-pocketbook-2025.pdf" },
+      { name: "Parliament of Sri Lanka · Sri Jayewardenepura Kotte", url: "https://www.parliament.lk/en/visit-parliament/visiting-parliament/how-to-get-here" },
+      { name: "Nusantara Capital Authority · Transition to the political capital", url: "https://ikn.go.id/en/posts/pembangunan-tahap-ii-ikn-terus-berjalan-otorita-ikn-lakukan-evaluasi-berkala" },
+      { name: "UNdata · Israel", url: "https://data.un.org/legacy/en/iso/il.html" },
+      { name: "UNdata · State of Palestine", url: "https://data.un.org/legacy/en/iso/ps.html" },
+    ],
+  },
   "world-capitals": {
     method: l(
       "Enter the cities you know first, whatever their place in the list. When you get stuck, go continent by continent. After the round, use the country next to each missed city to practise the pair.",

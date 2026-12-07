@@ -9,7 +9,7 @@ import { QuizSearchList } from "./quiz-search-list";
 import { QuizTopicCard, type QuizCardData } from "./quiz-topic-card";
 
 // Keep the newest published releases first, independently of catalogue grouping.
-const recentQuizIds = ["f1-world-champions", "french-department-prefectures", "countries-bordering-france", "world-cup-hosts-by-edition"];
+const recentQuizIds = ["capitals-asia", "f1-world-champions", "french-department-prefectures", "countries-bordering-france"];
 const recentCopy = {
   en: { title: "New quizzes", catalogue: "See all quizzes" },
   fr: { title: "Nouveaux quiz", catalogue: "Voir tous les quiz" },

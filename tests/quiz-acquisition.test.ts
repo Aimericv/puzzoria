@@ -131,8 +131,28 @@ it("keeps all 195 world capitals and all 118 elements playable in each language,
  }
 });
 
+it("plays all 48 Asian capitals in each language, including the cities with distinct roles", () => {
+ for (const locale of locales) {
+  const quiz = generateKnowledge("quiz", locale, date, "seed", "capitals-asia") as QuizChallenge;
+  const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
+  expect(quiz.items.map(({prompt}) => prompt.split(" (")[0])).toEqual(data["countries-asia"].map(({answer}) => answer[locale]));
+  expect(quiz.seconds).toBe(240);
+  expect(quiz.cohortKey).toBe(`quiz:capitals-asia:v1:${locale}`);
+  expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+  const missed = replayKnowledge(quiz, [...answers(["Colombo", "Putrajaya", "Nusantara", "Ramallah"]), {kind:"finish"}]);
+  expect(missed).toMatchObject({score:0, success:false, completed:true, found:[]});
+  const partial = replayKnowledge(quiz, [...answers(["Kotte", "Naypyidaw", "Djakarta", "Jerusalem", "Ostjerusalem", "East Jerusalem"]), {kind:"finish"}]);
+  expect(partial).toMatchObject({score:104, success:false, completed:true});
+  expect(partial.found).toHaveLength(5);
+  expect(partial.reveal).toHaveLength(48);
+  const perfect = replayKnowledge(quiz, answers(quiz.items.map(({answer}) => answer)));
+  expect(perfect).toMatchObject({score:1000, success:true, completed:true});
+  expect(perfect.found).toHaveLength(48);
+ }
+});
+
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(46);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(47);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);

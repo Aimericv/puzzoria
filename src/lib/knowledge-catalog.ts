@@ -7,6 +7,24 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "capitals-asia",
+    slug: languages("asian-capitals-quiz", "quiz-capitales-asie", "quiz-capitales-de-asia", "hauptstaedte-asiens-quiz"),
+    title: languages("Asian Capitals Quiz: 48 Countries", "Quiz des 48 capitales d’Asie", "Quiz de las 48 capitales de Asia", "Hauptstädte Asiens: Quiz mit 48 Ländern"),
+    description: languages(
+      "Name the capitals of 48 Asian countries in four minutes. Type the cities in any order and review the capitals you missed.",
+      "Retrouve les capitales de 48 pays d’Asie en quatre minutes. Saisis les villes dans l’ordre que tu veux, puis révise les capitales manquées.",
+      "Encuentra las capitales de 48 países de Asia en cuatro minutos. Escribe las ciudades en cualquier orden y repasa las que te falten.",
+      "Nenne in vier Minuten die Hauptstädte von 48 Ländern Asiens. Die Reihenfolge ist frei. Fehlende Städte kannst du danach nachlesen.",
+    ),
+    scope: languages(
+      "The M49 Asia region: 47 UN members and Palestine. Includes Türkiye, Cyprus, Kazakhstan and the Caucasus countries. Clues specify the role when cities share capital functions. December 2026 edition.",
+      "L’Asie selon M49 : 47 membres de l’ONU et la Palestine, dont la Turquie, Chypre, le Kazakhstan et les pays du Caucase. L’indice précise le rôle si plusieurs villes se partagent les fonctions de capitale. Édition de décembre 2026.",
+      "Asia según M49: 47 miembros de la ONU y Palestina. Incluye Turquía, Chipre, Kazajistán y los países del Cáucaso. La pista indica la función cuando varias ciudades comparten las de una capital. Edición de diciembre de 2026.",
+      "Asien nach M49: 47 UN-Mitglieder und Palästina. Mit der Türkei, Zypern, Kasachstan und den Kaukasusländern. Bei geteilten Hauptstadtfunktionen nennt der Hinweis die gesuchte Rolle. Stand Dezember 2026.",
+    ),
+    emoji: "🌏", count: 48, seconds: 240, category: geography,
+  },
+  {
     id: "f1-world-champions",
     slug: languages("formula-1-world-champions-quiz", "quiz-champions-du-monde-f1", "quiz-campeones-mundiales-formula-1", "formel-1-weltmeister-quiz"),
     title: languages("Formula 1 World Champions Quiz: All 36 Drivers", "Quiz des 36 champions du monde de F1", "Quiz de los 36 campeones del mundo de Fórmula 1", "Formel-1-Weltmeister-Quiz: Alle 36 Fahrer"),
