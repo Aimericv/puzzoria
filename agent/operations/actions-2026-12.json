@@ -705,6 +705,34 @@
     "146789278820": {
       "run": "47865055664",
       "minutes": 1
+    },
+    "146949785001": {
+      "run": "47911471470",
+      "minutes": 1
+    },
+    "146950006101": {
+      "run": "47911471470",
+      "minutes": 2
+    },
+    "146951252937": {
+      "run": "47911471470",
+      "minutes": 19
+    },
+    "146951252999": {
+      "run": "47911471470",
+      "minutes": 17
+    },
+    "146951253003": {
+      "run": "47911471470",
+      "minutes": 18
+    },
+    "146951253106": {
+      "run": "47911471470",
+      "minutes": 17
+    },
+    "146963801400": {
+      "run": "47911471470",
+      "minutes": 1
     }
   },
   "runs": {
@@ -845,6 +873,10 @@
       "completed": true
     },
     "47911471470": {
+      "attempt": 1,
+      "completed": true
+    },
+    "47919589348": {
       "attempt": 1,
       "completed": false
     }
@@ -1332,11 +1364,23 @@
         "E2E (iphone-webkit)": 45,
         "Final validation": 2
       }
+    },
+    "47919589348:1": {
+      "run": "47919589348",
+      "attempt": 1,
+      "total": 34,
+      "before": 0,
+      "at": "2026-12-07T21:09:32.858Z",
+      "jobs": {
+        "budget": 8,
+        "checks": 12,
+        "Final validation": 2
+      }
     }
   },
   "lastModelAt": null,
   "deferredCI": [],
-  "observedAt": "2026-12-07T20:26:57.030Z",
+  "observedAt": "2026-12-07T21:09:32.858Z",
   "source": "GitHub allocated job timestamps; per-job rounding; all attempts; no billing API credential",
   "limit": 10000
 }
