@@ -53,6 +53,25 @@ const homeQuizLabels = {
  de: { section: "Neue Quizspiele", catalogue: "Alle Quizspiele ansehen" },
 };
 
+test("the French borders worksheet is downloadable from the quiz", async ({page}) => {
+ const topic = quizTopic("countries-bordering-france")!;
+ const assetPath = "/ressources/fiche-frontieres-francaises.pdf";
+ const quizResponse = await page.goto(quizTopicPath("fr", topic));
+ expect(await quizResponse!.text()).toContain(`href="${assetPath}"`);
+
+ const section = page.getByRole("region", {name: "Fiche à imprimer"});
+ const link = section.getByRole("link", {name: "Télécharger la fiche (PDF)"});
+ await expect(link).toHaveAttribute("download", "");
+ await expect(link).toHaveAttribute("href", assetPath);
+ const response = await page.request.get(assetPath);
+ expect(response.ok()).toBe(true);
+ expect(response.headers()["content-type"]).toMatch(/^application\/pdf\b/);
+ expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+
+ await page.goto(quizTopicPath("en", topic));
+ await expect(page.locator(`a[href="${assetPath}"]`)).toHaveCount(0);
+});
+
 for(const locale of locales){
  test(`home quiz discovery in ${locale}: visible cards and catalogue navigation`, async ({page}) => {
   const home = `/${locale}`;
