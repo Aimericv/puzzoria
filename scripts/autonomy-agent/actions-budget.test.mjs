@@ -48,7 +48,7 @@ test('UTC calendar rollover creates a new ledger without zeroing the previous mo
   const overlap=job(7,7,60,{started_at:'2026-10-31T23:59:40Z',completed_at:'2026-11-01T00:00:40Z'});
   const u=emptyUsage(now);observeJobs(u,run(7),[overlap],now);assert.equal(chargedMinutes(u),1);
 });
-test('corrupted counters and forged totals cannot raise the protected 1900 minute limit',()=>{
+test('corrupted counters and forged totals cannot raise the protected limit',()=>{
   for(const mutate of [u=>u.jobs=[],u=>u.jobs.x={run:'1',minutes:-1},u=>u.limit=999999,u=>u.runs[1]={attempt:1,completed:'true'},u=>u.reservations['1:1']={run:'1',attempt:1,at:new Date(now).toISOString(),total:0,before:0,jobs:{first:90}},u=>u.reservations['1:1']={run:'1',attempt:1,at:new Date(now).toISOString(),total:0,before:0,jobs:{},reason:'untracked_running_job_worst_case'}]) {
     const u=emptyUsage(now);mutate(u);assert.throws(()=>allocation(u,{kind:'ci',now}));
   }
@@ -63,24 +63,34 @@ test('daily self-recovery is reserved through month end, then releases its elaps
 });
 
 test('owner-approved cap migrates the old ledger without losing charges, holds or deferred CI',async()=>{
-  const u=spent(1461);u.limit=1700;
-  reserveAllocation(u,allocation(u,{kind:'ci',scope:'controller',now}),100,1,now);
-  u.deferredCI=[{pr:49,head:'a'.repeat(40),run:'99',attempt:1,scope:'application'}];
-  const original=structuredClone(u),f=fixture(u),loaded=await loadUsage(f.api,now);
-  assert.equal(chargedMinutes(loaded.usage),1461);assert.equal(reservedMinutes(loaded.usage),26);
-  await saveUsage(f.api,loaded,now);
-  assert.deepEqual(f.usage,{...original,limit:1900,observedAt:new Date(now).toISOString(),source:'GitHub allocated job timestamps; per-job rounding; all attempts; no billing API credential'});
-  for(const limit of [0,1699,1701,1899,1901,2000,'1900'])assert.throws(()=>checkedUsage({...u,limit},now));
+  for(const previousLimit of [1700,1900]) {
+    const u=spent(1461);u.limit=previousLimit;
+    reserveAllocation(u,allocation(u,{kind:'ci',scope:'controller',now}),100,1,now);
+    u.deferredCI=[{pr:49,head:'a'.repeat(40),run:'99',attempt:1,scope:'application'}];
+    const original=structuredClone(u),f=fixture(u),loaded=await loadUsage(f.api,now);
+    assert.equal(chargedMinutes(loaded.usage),1461);assert.equal(reservedMinutes(loaded.usage),26);
+    await saveUsage(f.api,loaded,now);
+    assert.deepEqual(f.usage,{...original,limit:10_000,observedAt:new Date(now).toISOString(),source:'GitHub allocated job timestamps; per-job rounding; all attempts; no billing API credential'});
+    for(const limit of [0,1699,1701,1899,1901,2000,9999,10001,'10000'])assert.throws(()=>checkedUsage({...u,limit},now));
+  }
 });
 
-test('one full CI fits the reviewed November balance while further admissions still respect reservations',()=>{
-  const time=Date.parse('2026-11-15T12:00:00Z'),u=spent(1461,time);u.limit=1700;
+test('December usage admits a full CI after the cap change',()=>{
+  const time=Date.parse('2026-12-07T12:00:00Z'),u=spent(1547,time);u.limit=1900;
+  const plan=allocation(u,{kind:'ci',now:time});
+  assert.equal(plan.allowed,true);
+  assert.equal(reserveAllocation(u,plan,101,1,time).total,193);
+  assert.equal(chargedMinutes(u),1547);
+});
+
+test('one full CI fits near the ceiling while another is refused',()=>{
+  const time=Date.parse('2026-12-07T12:00:00Z'),u=spent(10_000-recoveryAllowance(time)-239,time);
   const policy=allocation(u,{kind:'ci',scope:'controller',now:time});assert.equal(policy.allowed,true);
   reserveAllocation(u,policy,100,1,time);
   const full=allocation(u,{kind:'ci',now:time});assert.equal(full.allowed,true);
   reserveAllocation(u,full,101,1,time);
   assert.equal(reservedMinutes(u),219);
-  assert.ok(chargedMinutes(u)+reservedMinutes(u)+recoveryAllowance(time)+8<=1900);
+  assert.ok(chargedMinutes(u)+reservedMinutes(u)+recoveryAllowance(time)+8<=ACTIONS_LIMIT);
   assert.equal(allocation(u,{kind:'ci',now:time}).allowed,false);
 });
 
@@ -140,7 +150,7 @@ test('durable CAS precedes admission and refuses simultaneous writers',async()=>
 });
 test('API errors and unknown accounting refuse compute; exhausted months disable guarded workflows',async()=>{
   const bad=fixture();await assert.rejects(admitUsage(async(path,...rest)=>{if(path.startsWith('/actions/runs?'))throw Error('API unavailable');return bad.api(path,...rest);},{kind:'session',now,run:'100',attempt:1}));
-  const f=fixture(spent(1800));f.switches.forEach(w=>w.state='active');
+  const f=fixture(spent(ACTIONS_LIMIT-100));f.switches.forEach(w=>w.state='active');
   const p=await admitUsage(f.api,{kind:'session',now,run:'100',attempt:1});assert.equal(p.allowed,false);assert.equal(p.halt,true);
   assert.ok(f.switches.every(w=>w.state==='disabled_manually'));
 });
@@ -183,7 +193,8 @@ test('validation and deployment extend the same global reservation, never a hidd
   assert.equal(f.usage.reservations['100:1'].jobs['release-validation'],5);
   assert.equal(await extendUsage(f.api,{production:30},{env,now}),true);
   assert.ok(chargedMinutes(f.usage)+reservedMinutes(f.usage)+recoveryAllowance(now)<=ACTIONS_LIMIT);
-  f.usage.jobs[1]={run:'1',minutes:1680};assert.equal(await extendUsage(f.api,{'release-validation':90},{env,now}),false);
+  f.usage.jobs[1]={run:'1',minutes:ACTIONS_LIMIT-recoveryAllowance(now)-8-reservedMinutes(f.usage)};
+  assert.equal(await extendUsage(f.api,{'release-validation':90},{env,now}),false);
 });
 test('prior-month reruns remain observable even outside the created-date search',async()=>{
   const f=fixture();const plan=allocation(f.usage,{kind:'ci',scope:'controller',now});reserveAllocation(f.usage,plan,100,2,now);
