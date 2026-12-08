@@ -60,7 +60,10 @@ export function ClickTest({ locale, duration }: { locale: Locale; duration: numb
     <>
       <section ref={stage} className="play-surface skill-stage" data-click-test aria-label={ui.target}>
         <div className="skill-clock-row">
-          <span>{device ? `${ui.inputMode} · ${ui.input[device]}` : ui.waiting}</span>
+          <div className="click-clock-label">
+            <span className={device ? "click-clock-placeholder" : undefined}>{ui.waiting}</span>
+            {device && <span>{ui.inputMode} · {ui.input[device]}</span>}
+          </div>
           <span role="timer" aria-label={shared.seconds}>{clock.seconds} s</span>
         </div>
         <progress className="skill-clock" aria-label={shared.seconds} max={duration} value={clock.seconds} />
