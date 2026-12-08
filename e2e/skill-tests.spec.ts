@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickCopy } from "../src/lib/click-i18n";
 import { measurementCopy } from "../src/lib/measurement-i18n";
 import { rt } from "../src/lib/retention-i18n";
 import { skillCopy, skillTestPath, skillTests } from "../src/lib/skill-tests";
@@ -8,29 +9,33 @@ import { locales } from "../src/lib/types";
 
 const typing = skillTests.find(test => test.id === "typing")!;
 
-test.describe("typing speed", () => {
-  for (const locale of locales) {
-    test(`serves the ${locale} page and language links without JavaScript`, async ({ browser, baseURL }) => {
-      const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
-      try {
-        const page = await context.newPage();
-        const response = await page.goto(skillTestPath(locale, typing));
-        expect(response?.status()).toBe(200);
-        await expect(page.getByRole("heading", { name: typing.title[locale], exact: true })).toBeVisible();
-        await expect(page.locator("head link[rel=canonical]")).toHaveAttribute("href", new RegExp(skillTestPath(locale, typing) + "$"));
-        await expect(page.locator("head meta[name=description]")).toHaveAttribute("content", typing.description[locale]);
-        for (const alternate of [...locales, "x-default"] as const) {
-          const path = skillTestPath(alternate === "x-default" ? "en" : alternate, typing);
-          await expect(page.locator(`head link[hreflang="${alternate}"]`)).toHaveAttribute("href", new RegExp(path + "$"));
+for (const skill of skillTests) {
+  test.describe(`${skill.id} pages`, () => {
+    for (const locale of locales) {
+      test(`serves the ${locale} page and language links without JavaScript`, async ({ browser, baseURL }) => {
+        const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+        try {
+          const page = await context.newPage();
+          const response = await page.goto(skillTestPath(locale, skill));
+          expect(response?.status()).toBe(200);
+          await expect(page.getByRole("heading", { name: skill.title[locale], exact: true })).toBeVisible();
+          await expect(page.locator("head link[rel=canonical]")).toHaveAttribute("href", new RegExp(skillTestPath(locale, skill) + "$"));
+          await expect(page.locator("head meta[name=description]")).toHaveAttribute("content", skill.description[locale]);
+          for (const alternate of [...locales, "x-default"] as const) {
+            const path = skillTestPath(alternate === "x-default" ? "en" : alternate, skill);
+            await expect(page.locator(`head link[hreflang="${alternate}"]`)).toHaveAttribute("href", new RegExp(path + "$"));
+          }
+          await page.goto(`/${locale}`);
+          await expect(page.getByRole("link", { name: new RegExp(skill.title[locale]) })).toHaveAttribute("href", skillTestPath(locale, skill));
+        } finally {
+          await context.close();
         }
-        await page.goto(`/${locale}`);
-        await expect(page.getByRole("link", { name: new RegExp(typing.title[locale]) })).toHaveAttribute("href", skillTestPath(locale, typing));
-      } finally {
-        await context.close();
-      }
-    });
-  }
+      });
+    }
+  });
+}
 
+test.describe("typing speed", () => {
   test("starts on typing, counts a correction, offers targeted practice and replays", async ({ page, isMobile }) => {
     const locale = "fr";
     const copy = typingCopy(locale);
@@ -82,5 +87,54 @@ test.describe("typing speed", () => {
     await page.getByRole("button", { name: rt(locale).playAgain, exact: true }).click();
     await expect(timer).toHaveText("30 s");
     await expect(input).toBeEmpty();
+  });
+});
+
+test.describe("click speed", () => {
+  const skill = skillTests.find(test => test.id === "click")!;
+  const locale = "fr";
+  const copy = clickCopy[locale];
+
+  test("counts one activation per tap or click, locks the device and replays", async ({ page, isMobile }) => {
+    await page.clock.install();
+    await page.goto(skillTestPath(locale, skill));
+    await page.getByRole("button", { name: measurementCopy(locale).decline, exact: true }).click();
+    const target = page.getByRole("button", { name: copy.target });
+    const timer = page.getByRole("timer", { name: skillCopy[locale].seconds });
+    const counter = target.locator("[data-click-total]");
+    const tapOrClick = () => isMobile ? target.tap() : target.click();
+
+    await page.clock.runFor(1_100);
+    await expect(timer).toHaveText("10 s");
+    await expect(counter).toHaveText("0");
+    const bounds = await target.boundingBox();
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    for (let count = 1; count <= 4; count++) {
+      await tapOrClick();
+      await expect(counter).toHaveText(String(count));
+      expect((await target.boundingBox())!.y).toBeCloseTo(bounds!.y, 0);
+    }
+    await expect(page.locator(".skill-clock-row")).toContainText(copy.input[isMobile ? "touch" : "mouse"]);
+    await target.focus();
+    await page.keyboard.press("Enter");
+    await expect(counter).toHaveText("4");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    await page.clock.fastForward(10_001);
+    await expect(target).toBeDisabled();
+    await expect(page.getByRole("heading", { name: copy.done })).toBeVisible();
+    const metrics = page.locator("[data-result-metrics=click] strong");
+    await expect(metrics.nth(0)).toHaveText("4");
+    await expect(metrics.nth(1)).toHaveText("0,4");
+
+    await page.getByRole("button", { name: rt(locale).playAgain, exact: true }).click();
+    await expect(timer).toHaveText("10 s");
+    await expect(counter).toHaveText("0");
+    await expect(target).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(counter).toHaveText("1");
+    await expect(page.locator(".skill-clock-row")).toContainText(copy.input.keyboard);
+    await tapOrClick();
+    await expect(counter).toHaveText("1");
   });
 });

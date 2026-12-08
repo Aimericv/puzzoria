@@ -16,6 +16,7 @@ import {
 import { localizedPath } from "../src/lib/locale-path";
 import { quizTopic, quizTopicPath } from "../src/lib/knowledge-catalog";
 import { locales } from "../src/lib/types";
+import { skillTests, skillTestPath } from "../src/lib/skill-tests";
 
 afterEach(() => vi.useRealTimers());
 describe("SEO canonicalization and international versions", () => {
@@ -87,7 +88,18 @@ describe("SEO canonicalization and international versions", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-10-03T12:00:00Z"));
     const entries = sitemap();
-    expect(entries).toHaveLength(696);
+    expect(entries).toHaveLength(700);
+    for (const test of skillTests) {
+      const languageUrls = Object.fromEntries(locales.map(locale => [locale, siteOrigin + skillTestPath(locale, test)]));
+      for (const locale of locales) {
+        const path = skillTestPath(locale, test);
+        const entry = entries.find(entry => entry.url === siteOrigin + path);
+        expect(entry?.alternates?.languages).toEqual({ ...languageUrls, "x-default": languageUrls.en });
+        for (const otherLocale of locales) {
+          expect(localizedPath(path, locale, otherLocale)).toBe(skillTestPath(otherLocale, test));
+        }
+      }
+    }
     const profileUrls = entries.filter(entry =>
       /\/(?:football-players|footballeurs|futbolistas|fussballspieler)\//.test(entry.url),
     ).map(entry => entry.url).sort();
