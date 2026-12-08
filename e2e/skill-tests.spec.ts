@@ -45,6 +45,8 @@ test.describe("typing speed", () => {
     const timer = page.getByRole("timer", { name: skillCopy[locale].seconds });
     await expect(input).toHaveAttribute("spellcheck", "false");
     await expect(input).toHaveAttribute("inputmode", "text");
+    const bounds = await input.boundingBox();
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     if (isMobile) await input.tap();
     else await input.focus();
     await page.clock.runFor(1_200);
