@@ -205,9 +205,19 @@ const capitals: Capital[] = [
 const countryLabels = new Map(expansion["countries-world"].map(({ answer }) => [answer.en, answer]));
 const label = (name: string, role?: string) => role ? `${name} (${role})` : name;
 
-export const worldCapitals = capitals.map(([country, answer, role, aliases]) => {
+const capitalRow = ([country, answer, role, aliases]: Capital) => {
   const localized = countryLabels.get(country);
   if (!localized) throw new Error(`Unknown country in the world capitals quiz: ${country}`);
   const prompt = languages(label(localized.en, role?.en), label(localized.fr, role?.fr), label(localized.es, role?.es), label(localized.de, role?.de));
   return { prompt, answer, aliases };
+};
+
+export const worldCapitals = capitals.map(capitalRow);
+
+// Both source decks are frozen at v1. Keep the country-quiz order when selecting the capitals.
+const capitalsByCountry = new Map(capitals.map(capital => [capital[0], capital]));
+export const asianCapitals = expansion["countries-asia"].map(({ answer }) => {
+  const capital = capitalsByCountry.get(answer.en);
+  if (!capital) throw new Error(`Unknown country in the Asian capitals quiz: ${answer.en}`);
+  return capitalRow(capital);
 });

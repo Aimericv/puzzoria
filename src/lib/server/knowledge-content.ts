@@ -8,7 +8,7 @@ import { premierLeagueClubs, southAmericanCapitals } from "./data/premier-league
 import { europaLeagueWinners, worldCupTopScorers } from "./data/football-honours-2026.v1";
 import { copaAmericaWinners, southAmericaFlags } from "./data/copa-america.v1";
 import { bundesligaClubs, southeastAsianCapitals } from "./data/bundesliga-southeast-asia.v1";
-import { worldCapitals } from "./data/world-capitals.v1";
+import { asianCapitals, worldCapitals } from "./data/world-capitals.v1";
 import { periodicTableElements } from "./data/periodic-table.v1";
 import { europeFlags } from "./data/europe-flags.v1";
 import { f1WorldChampions, frenchPrefectures } from "./data/f1-champions-french-prefectures.v1";
@@ -37,6 +37,7 @@ const contents: Record<string, Answer[]> = {
   "flags-europe": europeFlags,
   "french-departments-by-number": frenchDepartments,
   "world-capitals": worldCapitals,
+  "capitals-asia": asianCapitals,
   "periodic-table-elements": periodicTableElements,
   "bundesliga-clubs-2026-27": bundesligaClubs,
   "capitals-southeast-asia": southeastAsianCapitals,

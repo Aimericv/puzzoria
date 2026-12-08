@@ -30,6 +30,8 @@ const olderTopics = [
 
 const newF1AndPrefectureTopics = [quizTopic("f1-world-champions")!, quizTopic("french-department-prefectures")!];
 
+const asianCapitalsTopic = quizTopic("capitals-asia")!;
+
 const newBorderAndHostTopics = [quizTopic("countries-bordering-france")!, quizTopic("world-cup-hosts-by-edition")!];
 
 const europeanTopics = [quizTopic("flags-europe")!, quizTopic("french-departments-by-number")!];
@@ -86,9 +88,9 @@ for(const locale of locales){
   await expect(seeAll).toHaveAttribute("href", catalogue);
   const cards = section.locator(".quiz-topic-card");
   await expect(cards).toHaveCount(4);
-  const latest = [...newF1AndPrefectureTopics, ...newBorderAndHostTopics].map(topic => ({topic}));
+  const latest = [asianCapitalsTopic, ...newF1AndPrefectureTopics, newBorderAndHostTopics[0]];
   const html = await response!.text();
-  for (const [index, {topic}] of latest.entries()) {
+  for (const [index, topic] of latest.entries()) {
    const path = quizTopicPath(locale, topic);
    await expect(cards.nth(index)).toHaveAttribute("href", path);
    await expect(cards.nth(index)).toContainText(topic.title[locale]);
@@ -128,7 +130,7 @@ for(const locale of locales){
     for (const topic of category.topics) await expect(page.locator(`.quiz-topic-card[href="${quizTopicPath(locale, topic)}"]`)).toBeVisible();
     await page.goto(`/${locale}/quiz`);
    }
-   for(const topic of [...expandedQuizTopics, ...southAmericanTopics, ...europeanTopics, ...newBorderAndHostTopics, ...newF1AndPrefectureTopics, ...[...honours, ...referenceTopics, ...regionalTopics, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
+   for(const topic of [asianCapitalsTopic, ...expandedQuizTopics, ...southAmericanTopics, ...europeanTopics, ...newBorderAndHostTopics, ...newF1AndPrefectureTopics, ...[...honours, ...referenceTopics, ...regionalTopics, ...newTopics, ...previousTopics, ...olderTopics].map(entry => entry.topic)]){
     const response=await page.goto(quizTopicPath(locale,topic));expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(topic.title[locale]);await expect(page).toHaveTitle(new RegExp('Puzzoria'));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',topic.description[locale]);
@@ -140,6 +142,25 @@ for(const locale of locales){
     expect(await page.locator('.quiz-topics .quiz-topic-card').count()).toBeGreaterThan(0);
    }
   }finally{await context.close();}
+ });
+ test(`Asian capitals in ${locale}: accept a spelling variant and review a partial result`, async ({page}) => {
+  const copy = kt(locale);
+  await page.goto(quizTopicPath(locale, asianCapitalsTopic));
+  await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
+  const game = page.locator('[data-knowledge-game="quiz"]');
+  await game.getByRole("button", {name:copy.start, exact:true}).click();
+  await expect(game.locator("[data-quiz-item]")).toHaveCount(48);
+  const input = game.getByRole("textbox", {name:copy.answer, exact:true});
+  await expect(input).toBeInViewport();
+  await input.fill("Naypyidaw");
+  await input.press("Enter");
+  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+  await expect(game.locator(".knowledge-answer-row.found")).toContainText("Nay Pyi Taw");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  page.once("dialog", dialog => dialog.accept());
+  await game.getByRole("button", {name:copy.finish, exact:true}).click();
+  await expect(game.locator('[data-result-metrics="quiz"]')).toContainText("1/48");
+  await expect(game.locator("[data-quiz-item]").last()).toContainText(/Sana|Saná/);
  });
  test(`195-country quiz in ${locale}: start, manual answer, reload, finish, share and same-topic replay`,async({page},info)=>{
   const topic=expandedQuizTopics.find(t=>t.id==='countries-world')!,m=kt(locale);
