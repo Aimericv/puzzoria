@@ -38,6 +38,14 @@
   .skill-test-page .game-heading p { font-size: .9rem; line-height: 1.4; }
   .typing-passage { min-height: 94px; }
 }
+.click-clock-label { display: grid; }
+.click-clock-label > span { grid-area: 1 / 1; }
+.click-clock-placeholder { visibility: hidden; }
+.click-target { display: grid; place-content: center; gap: 6px; justify-items: center; width: 100%; min-height: clamp(155px, 30svh, 245px); padding: 18px; border: 0; border-radius: 16px; background: var(--blue); color: #fff; font: inherit; font-weight: 700; text-align: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.click-target strong { font-family: var(--heading); font-size: clamp(2.5rem, 11vw, 4.5rem); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.click-target:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.click-target:active { background: #193cc5; }
+.click-target:disabled { background: #e8edfc; color: var(--ink); cursor: default; }
 
 .quiz { --game-color: #965235; }
 .football { --game-color: #14735c; }
