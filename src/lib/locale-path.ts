@@ -1,4 +1,5 @@
 import { quizTopics, quizTopicPath } from "./knowledge-catalog";
+import { resolveSkillTest, skillTestPath } from "./skill-tests";
 import { slugs } from "./i18n";
 import type { GameId, Locale } from "./types";
 import { articleSection } from "./word-article-path";
@@ -17,6 +18,8 @@ export function localizedPath(pathname: string, current: Locale, next: Locale) {
     const topic=quizTopics.find(t=>t.slug[current]===parts[3]);
     if (topic) return quizTopicPath(next,topic);
   }
+  const skill = resolveSkillTest(current, parts.slice(2));
+  if (skill) return skillTestPath(next, skill);
   parts[1] = next;
   const game = (Object.keys(slugs[current]) as GameId[]).find(
     (key) => slugs[current][key] === parts[2],
