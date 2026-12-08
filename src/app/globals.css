@@ -23,6 +23,7 @@
 .typing-current { background: #e4ebff; box-shadow: inset 0 -2px #526ee7; }
 .typing-correct { color: #14735c; }
 .typing-error { color: #a02b3b; text-decoration: underline; }
+.typing-submitted.typing-error { background: #fae9ec; }
 .typing-label { display: block; margin-bottom: 6px; font-size: .9rem; font-weight: 700; }
 .typing-input { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #aeb9cd; border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.12rem; }
 .typing-input:focus { outline: 2px solid var(--blue); outline-offset: 2px; }
