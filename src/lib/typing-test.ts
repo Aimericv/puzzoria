@@ -22,8 +22,8 @@ export function typingLetters(value: string) {
   return Array.from(segmenter.segment(value.normalize("NFC")), part => part.segment);
 }
 
-const equivalent = (value: string) => value.toLowerCase().replaceAll("’", "'");
-export const sameTypingLetter = (a: string, b?: string) => b !== undefined && equivalent(a) === equivalent(b);
+const equivalent = (value: string) => value.normalize("NFC").toLowerCase().replaceAll("’", "'");
+export const sameTypingText = (a: string, b?: string) => b !== undefined && equivalent(a) === equivalent(b);
 
 export function typingWords(locale: Locale, random: () => number, practice: readonly string[] = []) {
   const pool = wordsByLocale[locale];
@@ -69,7 +69,7 @@ export function typingInsertions(previous: string, next: string, words: readonly
     }
     const target = expected[letterIndex++];
     attempted++;
-    if (sameTypingLetter(letter, target)) correct++;
+    if (sameTypingText(letter, target)) correct++;
     else if (target) mistakes.set(target, (mistakes.get(target) ?? 0) + 1);
   }
   return { correct, attempted, mistakes };
@@ -83,8 +83,8 @@ export function typingScore(value: string, words: readonly string[], seconds: nu
     if (!target) break;
     const letters = typingLetters(word);
     const expected = typingLetters(target);
-    credited += letters.filter((letter, i) => sameTypingLetter(letter, expected[i])).length;
-    if (index + 1 < entered.length && equivalent(word) === equivalent(target)) credited++;
+    credited += letters.filter((letter, i) => sameTypingText(letter, expected[i])).length;
+    if (index + 1 < entered.length && sameTypingText(word, target)) credited++;
   }
   return {
     wpm: Math.round(credited / 5 * 60 / seconds),

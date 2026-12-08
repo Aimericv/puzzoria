@@ -7,13 +7,14 @@ import { skillCopy } from "@/lib/skill-tests";
 import { smoothScrollTo } from "@/lib/smooth-scroll";
 import {
   TYPING_DRILL_SECONDS, TYPING_INPUT_LIMIT, TYPING_SECONDS,
-  sameTypingLetter, typingInsertions, typingLetters, typingScore, typingWords, type TypingAccuracy,
+  sameTypingText, typingInsertions, typingLetters, typingScore, typingWords, type TypingAccuracy,
 } from "@/lib/typing-test";
 import { typingCopy } from "@/lib/typing-i18n";
 import type { Locale } from "@/lib/types";
 import { usePracticeClock } from "./practice-clock";
 import { ResultPanel } from "./result-panel";
 
+const visibleWords = 12;
 const emptyAccuracy: TypingAccuracy = { correct: 0, attempted: 0, mistakes: new Map() };
 
 export function TypingTest({ locale, initialWords }: { locale: Locale; initialWords: string[] }) {
@@ -26,20 +27,21 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
   const [words, setWords] = useState(initialWords);
   const [value, setValue] = useState("");
   const [composition, setComposition] = useState<string | null>(null);
-  const [caret, setCaret] = useState(0);
   const [accuracy, setAccuracy] = useState(emptyAccuracy);
   const [duration, setDuration] = useState(TYPING_SECONDS);
 
   function commit(raw: string, selection: number) {
-    const next = raw.slice(0, TYPING_INPUT_LIMIT).replace(/\s/g, " ");
     const previous = latest.current;
+    const start = previous.lastIndexOf(" ") + 1;
+    const word = raw.replace(/\s/g, "").slice(0, Math.max(0, TYPING_INPUT_LIMIT - start - 1));
+    const submit = word !== "" && /\s/.test(raw);
+    const next = previous.slice(0, start) + word + (submit ? " " : "");
     setComposition(null);
-    if (previous === next) return;
-    if (!clock.acceptInput()) return;
+    if (previous === next || !clock.acceptInput()) return;
     latest.current = next;
     setValue(next);
-    setCaret(selection);
-    setAccuracy(current => typingInsertions(previous, next, words, current, selection));
+    const nextSelection = submit ? next.length : start + selection;
+    setAccuracy(current => typingInsertions(previous, next, words, current, nextSelection));
   }
 
   function replay(letters: readonly string[] = []) {
@@ -48,7 +50,6 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
     composing.current = false;
     setValue("");
     setComposition(null);
-    setCaret(0);
     setAccuracy(emptyAccuracy);
     setWords(typingWords(locale, Math.random, letters));
     setDuration(seconds);
@@ -58,8 +59,11 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
   }
 
   const typed = value.split(" ");
-  const active = Math.min(words.length - 1, value.slice(0, caret).split(" ").length - 1);
-  const first = Math.floor(active / 12) * 12;
+  const submittedCount = typed.length - 1;
+  const draft = typed[submittedCount];
+  const active = Math.min(words.length - 1, submittedCount);
+  // Keep the last submitted word visible when advancing to the next group.
+  const first = Math.max(0, Math.floor((active - 1) / (visibleWords - 1)) * (visibleWords - 1));
   const result = clock.phase === "finished" ? typingScore(value, words, duration, accuracy) : null;
 
   return (
@@ -71,13 +75,17 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
         </div>
         <progress className="skill-clock" aria-label={shared.seconds} max={duration} value={clock.seconds} />
         <div className="typing-passage" aria-hidden="true">
-          {words.slice(first, first + 12).map((word, offset) => {
+          {words.slice(first, first + visibleWords).map((word, offset) => {
             const index = first + offset;
-            const entered = typingLetters(typed[index] ?? "");
+            if (index < submittedCount) {
+              const status = sameTypingText(typed[index], word) ? "typing-correct" : "typing-error";
+              return <span className={`typing-word typing-submitted ${status}`} key={index}>{word}</span>;
+            }
+            const entered = index === active ? typingLetters(draft) : [];
             const expected = typingLetters(word);
             return (
               <span className={index === active ? "typing-word typing-current" : "typing-word"} key={index}>
-                {expected.map((letter, i) => <span key={i} className={entered[i] === undefined ? undefined : sameTypingLetter(entered[i], letter) ? "typing-correct" : "typing-error"}>{letter}</span>)}
+                {expected.map((letter, i) => <span key={i} className={entered[i] === undefined ? undefined : sameTypingText(entered[i], letter) ? "typing-correct" : "typing-error"}>{letter}</span>)}
                 {entered.length > expected.length && <span className="typing-error">×</span>}
               </span>
             );
@@ -95,12 +103,11 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
           spellCheck={false}
           inputMode="text"
           lang={locale}
-          value={clock.phase === "finished" ? value : composition ?? value}
+          value={clock.phase === "finished" ? draft : composition ?? draft}
           readOnly={clock.phase === "finished"}
           maxLength={TYPING_INPUT_LIMIT}
           onPaste={event => event.preventDefault()}
           onDrop={event => event.preventDefault()}
-          onSelect={event => setCaret(event.currentTarget.selectionStart ?? value.length)}
           onCompositionStart={() => { composing.current = true; }}
           onCompositionEnd={event => {
             composing.current = false;

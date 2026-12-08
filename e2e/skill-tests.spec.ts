@@ -36,7 +36,7 @@ for (const skill of skillTests) {
 }
 
 test.describe("typing speed", () => {
-  test("starts on typing, counts a correction, offers targeted practice and replays", async ({ page, isMobile }) => {
+  test("starts on typing, advances past mistakes on Space and offers targeted practice", async ({ page, isMobile }) => {
     const locale = "fr";
     const copy = typingCopy(locale);
     const writes: string[] = [];
@@ -54,6 +54,8 @@ test.describe("typing speed", () => {
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     if (isMobile) await input.tap();
     else await input.focus();
+    await page.keyboard.press("Space");
+    await expect(input).toBeEmpty();
     await page.clock.runFor(1_200);
     await expect(timer).toHaveText("30 s");
     const word = await page.locator(".typing-current").innerText();
@@ -65,8 +67,20 @@ test.describe("typing speed", () => {
     await input.dispatchEvent("compositionend", { data: mismatch });
     await expect(page.locator(".typing-current .typing-error")).toHaveCount(1);
     await page.keyboard.press("Backspace");
-    await page.keyboard.insertText(word + " ");
-    await expect(input).toHaveValue(word + " ");
+    await page.keyboard.insertText(word);
+    await page.keyboard.press("Space");
+    await expect(page.locator(".typing-submitted.typing-correct")).toHaveText(word);
+    await expect(input).toBeEmpty();
+
+    const next = await page.locator(".typing-current").innerText();
+    await page.keyboard.insertText("?");
+    await page.keyboard.insertText(" ");
+    await expect(page.locator(".typing-submitted.typing-error")).toHaveText(next);
+    await expect(page.locator(".typing-word").nth(2)).toHaveClass(/typing-current/);
+    await expect(input).toBeEmpty();
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Backspace");
+    await expect(page.locator(".typing-word").nth(2)).toHaveClass(/typing-current/);
     await page.clock.runFor(1_100);
     await expect(timer).toHaveText("29 s");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -75,13 +89,14 @@ test.describe("typing speed", () => {
     const metrics = page.locator("[data-result-metrics=typing] strong");
     const letters = typingLetters(word).length;
     await expect(metrics.nth(0)).toHaveText(String(Math.round((letters + 1) / 5 * 2)));
-    await expect(metrics.nth(1)).toHaveText(new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(letters / (letters + 1)));
+    await expect(metrics.nth(1)).toHaveText(new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(letters / (letters + 2)));
     expect(writes.some(body => body.includes(word + " ") || /\/api\/(?:play|runs|results)/.test(body))).toBe(false);
     await page.getByRole("button", { name: copy.drill, exact: true }).click();
     await expect(timer).toHaveText("15 s");
     await expect(input).toBeEmpty();
     const drillWord = await page.locator(".typing-current").innerText();
-    expect(drillWord.toLowerCase()).toContain(typingLetters(word)[0].toLowerCase());
+    const missedLetters = [word, next].map(target => typingLetters(target)[0].toLowerCase());
+    expect(missedLetters.some(letter => drillWord.toLowerCase().includes(letter))).toBe(true);
     await input.fill(drillWord);
     await page.clock.fastForward(15_001);
     await page.getByRole("button", { name: rt(locale).playAgain, exact: true }).click();
