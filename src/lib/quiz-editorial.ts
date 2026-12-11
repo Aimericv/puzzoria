@@ -29,9 +29,9 @@ export const quizEditorial: Record<string, Guide> = {
   "french-regions-before-2016": {
     method: l(
       "Use each 2015 administrative seat to recall its region. Start with the seats you recognise, then review the gaps and compare with the current regions quiz.",
-      "Pars des chefs-lieux de 2015 que tu reconnais. Après la manche, relis les régions oubliées, puis compare avec le quiz des régions actuelles.",
+      "Pars des chefs-lieux de 2015 que tu reconnais. Après la manche, relis les régions oubliées et compare leur découpage à celui présenté dans le quiz des régions actuelles.",
       "Empieza por las capitales regionales de 2015 que reconozcas. Después revisa las regiones olvidadas y compáralas con el quiz de las regiones actuales.",
-      "Beginne mit den Verwaltungssitzen von 2015, die du erkennst. Prüfe danach deine Lücken und vergleiche mit dem Quiz zu den heutigen Regionen.",
+      "Beginne mit den Verwaltungssitzen von 2015, die du erkennst. Sieh dir danach die fehlenden Regionen an und vergleiche ihre Grenzen mit dem Quiz zu den heutigen Regionen.",
     ),
     pitfall: l(
       "The 2016 reform reduced metropolitan France from 22 regions to 13. A merged region’s modern name cannot stand in for its former components. The 22 include regions whose boundaries stayed the same.",
