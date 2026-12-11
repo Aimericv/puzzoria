@@ -151,8 +151,30 @@ it("plays all 48 Asian capitals in each language, including the cities with dist
  }
 });
 
+it.each([
+ { topic: "countries-central-america", count: 7, seconds: 75, wrong: ["Mexico", "Cuba", "Yucatan"], accepted: ["Belice", "Panama"] },
+ { topic: "french-regions-before-2016", count: 22, seconds: 180, wrong: ["Normandie", "Grand Est", "Occitanie", "Guyane"], accepted: ["Centre", "PACA", "Franche Comte", "Basse Normandie", "Haute Normandie"] },
+])("plays the frozen $topic dataset with locale aliases and the exact geographic scope", ({topic, count, seconds, wrong, accepted}) => {
+ const answers = (values: string[]) => values.map(value => ({kind:"answer" as const, value}));
+ for (const locale of locales) {
+  const quiz = generateKnowledge("quiz", locale, date, "seed", topic) as QuizChallenge;
+  expect(quiz.items).toHaveLength(count);
+  expect(quiz.seconds).toBe(seconds);
+  expect(quiz.cohortKey).toBe(`quiz:${topic}:v1:${locale}`);
+  expect(JSON.stringify(publicChallenge(quiz))).not.toMatch(/"(?:answer|aliases)"/);
+  expect(replayKnowledge(quiz, answers(wrong)).found).toHaveLength(0);
+  const partial = replayKnowledge(quiz, [...answers(accepted), {kind:"finish"}]);
+  expect(partial).toMatchObject({score:Math.round(accepted.length * 1000 / count), success:false, completed:true});
+  expect(partial.found).toHaveLength(accepted.length);
+  expect(partial.reveal).toHaveLength(count);
+  const perfect = replayKnowledge(quiz, answers(quiz.items.map(({answer}) => answer)));
+  expect(perfect).toMatchObject({score:1000, success:true, completed:true});
+  expect(perfect.found).toHaveLength(count);
+ }
+});
+
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
- expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(47);validateKnowledgeContent();
+ expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(49);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();
   for(const t of expandedQuizTopics){
    const path=quizTopicPath(locale,t);expect(paths.has(path)).toBe(false);paths.add(path);

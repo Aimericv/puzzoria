@@ -2,6 +2,7 @@ import { quizTopics, quizTopic, languages as l, type Localized } from "../knowle
 import { footballDailyPlayersV1 } from "./football-daily-content";
 import expandedContents from "./data/quiz-expansion.v1.json" with { type: "json" };
 import mapCountries from "./data/europe-map.v1.json" with { type: "json" };
+import { centralAmericanCountries, formerFrenchRegions } from "./data/central-america-former-regions.v1";
 import { africaCapitals } from "./data/africa-capitals.v1";
 import { ligue1Champions } from "./data/ligue-1-champions.v1";
 import { premierLeagueClubs, southAmericanCapitals } from "./data/premier-league-south-america.v1";
@@ -30,6 +31,8 @@ const country = {
 };
 const contents: Record<string, Answer[]> = {
   ...expandedContents,
+  "countries-central-america": centralAmericanCountries,
+  "french-regions-before-2016": formerFrenchRegions,
   "f1-world-champions": f1WorldChampions,
   "french-department-prefectures": frenchPrefectures,
   "countries-bordering-france": franceBorders,

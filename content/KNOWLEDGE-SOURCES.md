@@ -17,6 +17,11 @@ Les huit sujets ont des identifiants stables et quatre traductions dans `src/lib
 - Auteurs : douze associations classiques œuvre/auteur ; noms complets, pseudonymes indiqués et noms de famille non ambigus acceptés. L'attribution traditionnelle de l'Odyssée à Homère est utilisée.
 - Drapeaux : SVG nationaux servis localement depuis `public/flags`, obtenus via [Flagpedia/FlagCDN](https://flagpedia.net/download/api), dont les vecteurs proviennent de Wikimedia Commons. Pas de requête tierce dans le navigateur, pas de dépendance au rendu des emoji drapeaux. Les variantes États-Unis/USA et République de Corée/Corée du Sud sont acceptées.
 
+### Amérique centrale et anciennes régions françaises
+
+- **Amérique centrale**. Sept États de l’isthme selon la [Banque interaméricaine de développement](https://publications.iadb.org/publications/english/document/An-Enduring-Partnership-for-Development-Central-America-and-the-IDB-since-1990.pdf#page=5). L’identification par lieu réutilise les noms et variantes du jeu Amérique du Nord. Les sites de [Tikal](https://whc.unesco.org/en/list/64/), de [Copán](https://whc.unesco.org/en/list/129/) et de [Joya de Cerén](https://whc.unesco.org/en/list/675/) renvoient aux fiches UNESCO.
+- **Régions françaises**. Les chefs-lieux et les 22 régions métropolitaines proviennent du [COG de l’Insee de 2015](https://www.insee.fr/fr/information/2560698). La liste se place au 31 décembre et emploie Centre-Val de Loire, le nom adopté en janvier 2015. L’ancien nom Centre reste accepté. Le quiz des régions actuelles conserve ses propres réponses.
+
 ## Football
 
 La banque de vingt joueurs retraités est privée. Chaque entrée contient ses sources officielles (club, fédération, ligue, UEFA/FIFA) et les affiche seulement au terme du jeu. Les noms de famille et surnoms non ambigus sont listés explicitement ; les sous-chaînes et suggestions automatiques ne valident pas une réponse.

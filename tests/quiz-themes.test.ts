@@ -30,6 +30,8 @@ it("covers each geography and football topic once with complete translations and
 it("prioritises semantic neighbours without self-links, duplicate targets or missing catalogue subjects",()=>{
   expect(relatedQuizTopics("eu-members").slice(0,2).map(t=>t.id)).toEqual(["countries-europe","europe-capitals"]);
   expect(relatedQuizTopics("us-state-capitals")[0].id).toBe("us-states");
+  expect(relatedQuizTopics("countries-north-america")[0].id).toBe("countries-central-america");
+  expect(relatedQuizTopics("french-regions")[0].id).toBe("french-regions-before-2016");
   expect(relatedQuizTopics("world-cup")[0].id).toBe("football-national-teams");
   expect(relatedQuizTopics("world-cup").map(t=>t.id)).toContain("world-cup-top-scorers");
   expect(relatedQuizTopics("champions-league-winners").map(t=>t.id)).toContain("europa-league-winners");
@@ -49,7 +51,7 @@ it("gives themed collection pages reciprocal metadata and a structured list matc
   }
 });
 it("supplies original topic-specific methods, boundaries and primary references in every language",()=>{
-  expect(Object.keys(quizEditorial)).toHaveLength(33);
+  expect(Object.keys(quizEditorial)).toHaveLength(35);
   for(const [id,guide] of Object.entries(quizEditorial)){
     expect(quizTopics.some(t=>t.id===id)).toBe(true);expect(guide.sources.length).toBeGreaterThan(0);
     for(const source of guide.sources)expect(new URL(source.url).protocol).toBe("https:");
