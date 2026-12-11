@@ -103,7 +103,7 @@ for(const locale of locales){
   }
   await page.getByRole("button", {name:measurementCopy(locale).decline, exact:true}).click();
   await expect(cards.first()).toBeInViewport();
-  for (const topic of newF1AndPrefectureTopics) {
+  for (const {topic} of acquisitionTopics) {
    await cards.filter({hasText:topic.title[locale]}).click();
    await expect(page.getByRole("heading", {name:topic.title[locale], exact:true, level:1})).toBeVisible();
    await expect(quizMenu).toHaveAttribute("aria-current", "location");
