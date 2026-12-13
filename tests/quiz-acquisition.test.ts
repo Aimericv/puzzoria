@@ -173,6 +173,19 @@ it.each([
  }
 });
 
+it("identifies San José as the national capital in all four languages", () => {
+ const labels = {
+  en: "San José (national capital)",
+  fr: "San José (capitale nationale)",
+  es: "San José (capital nacional)",
+  de: "San José (nationale Hauptstadt)",
+ };
+ for (const locale of locales) {
+  const quiz = generateKnowledge("quiz", locale, date, "seed", "countries-central-america") as QuizChallenge;
+  expect(quiz.items.find(item => item.prompt === labels[locale])).toMatchObject({answer:"Costa Rica"});
+ }
+});
+
 it("adds sixteen complete four-language playable topics without exposing answers, with matching translated routes",()=>{
  expect(expandedQuizTopics).toHaveLength(16);expect(quizTopics).toHaveLength(49);validateKnowledgeContent();
  for(const locale of locales){const paths=new Set<string>();

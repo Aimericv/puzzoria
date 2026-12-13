@@ -17,7 +17,10 @@ export const centralAmericanCountries = [
   country("El Salvador", "Joya de Cerén"),
   country("Honduras", "Copán"),
   country("Nicaragua", "Managua"),
-  country("Costa Rica", "San José"),
+  country("Costa Rica", l(
+    "San José (national capital)", "San José (capitale nationale)",
+    "San José (capital nacional)", "San José (nationale Hauptstadt)",
+  )),
   country("Panama", l("Miraflores Locks", "Écluses de Miraflores", "Esclusas de Miraflores", "Miraflores-Schleusen")),
 ];
 
