@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Share2, Trophy, Check, ShieldCheck } from "lucide-react";
+import { Share2, ShieldCheck } from "lucide-react";
 import {
   catalogGameIds,
   gameFamily,
@@ -27,7 +27,7 @@ import { nt } from "@/lib/new-games-i18n";
 import { st } from "@/lib/social-i18n";
 import { pg, resultModeLabel } from "@/lib/post-game-i18n";
 import { dateLabel, utcDay } from "@/lib/date";
-import { useResultScroll } from "./result-scroll";
+import { ResultPanel } from "./result-panel";
 import { requestReplay } from "@/lib/replay-scroll";
 import { useLocalPreview } from "./local-preview-context";
 import { shareText } from "@/lib/share-client";
@@ -117,7 +117,6 @@ export function CompletionPanel({
 }) {
   const live = useLiveRoom();
   const hidden = live && !roomResult;
-  const resultRef = useResultScroll(!hidden);
   const preview = useLocalPreview();
   const m = t(locale),
     [shareStatus, setShareStatus] = useState(""),
@@ -156,22 +155,17 @@ export function CompletionPanel({
     </button>
   );
   if (hidden) return null;
+  const resultTitle = title ?? (completion.game === "2048"
+    ? nt(locale).ended
+    : completion.success
+      ? m.won
+      : completion.game === "math"
+        ? m.mathEnd
+        : completion.mode === "daily"
+          ? m.lost
+          : nt(locale).ended);
   return (
-    <section className="completion-panel" aria-live="polite" ref={resultRef} tabIndex={-1}>
-      <div className="result-medallion">
-        {(resultSuccess ?? completion.success) ? <Trophy size={25} /> : <Check size={25} />}
-      </div>
-      <h2>
-        {title ?? (completion.game === "2048"
-          ? nt(locale).ended
-          : completion.success
-            ? m.won
-            : completion.game === "math"
-              ? m.mathEnd
-              : completion.mode === "daily"
-                ? m.lost
-                : nt(locale).ended)}
-      </h2>
+    <ResultPanel title={resultTitle} success={resultSuccess ?? completion.success}>
       <p className="result-mode" data-result-mode>
         <strong>{resultModeLabel(completion, locale)}</strong>
         {completion.mode !== "practice" && (
@@ -257,7 +251,7 @@ export function CompletionPanel({
       {!preview && !roomResult && ["sudoku", "math", "2048", "mines", "wordsearch"].includes(completion.game) && (
         <DiscoveryPanel completion={completion} locale={locale} />
       )}
-    </section>
+    </ResultPanel>
   );
 }
 

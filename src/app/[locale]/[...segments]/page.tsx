@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SkillTestPage, skillTestMetadata } from "@/components/skill-test-page";
+import { resolveSkillTest } from "@/lib/skill-tests";
 import { quizTopics, quizTopicPath } from "@/lib/knowledge-catalog";
 import { kt } from "@/lib/knowledge-i18n";
 import { quizTopicStructuredData } from "@/lib/knowledge-seo";
@@ -114,6 +116,8 @@ function resolve(
 export async function generateMetadata({ params, searchParams }: Props) {
   const p = await params;
   if (isLocale(p.locale)) {
+    const skill = resolveSkillTest(p.locale, p.segments);
+    if (skill) return skillTestMetadata(p.locale, skill);
     const profile = resolveFootballProfile(p.locale, p.segments);
     if (profile) return footballProfileMetadata(p.locale, profile);
   }
@@ -174,6 +178,8 @@ export async function generateMetadata({ params, searchParams }: Props) {
 export default async function GamePage({ params, searchParams }: Props) {
   const p = await params;
   if (isLocale(p.locale)) {
+    const skill = resolveSkillTest(p.locale, p.segments);
+    if (skill) return <SkillTestPage locale={p.locale} test={skill} />;
     const profile = resolveFootballProfile(p.locale, p.segments);
     if (profile) return <FootballProfilePage locale={p.locale} profile={profile} />;
   }

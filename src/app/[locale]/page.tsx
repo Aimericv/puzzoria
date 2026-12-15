@@ -13,6 +13,7 @@ import { dateLabel, utcDay } from "@/lib/date";
 import { t } from "@/lib/i18n";
 import { homeMetadata } from "@/lib/seo";
 import { GameCards } from "@/components/cards";
+import { SkillTestLinks } from "@/components/skill-test-page";
 import { RecentQuizTopics } from "@/components/quiz-topics";
 import { DailyProgress } from "@/components/progress";
 import { ActivityCalendar } from "@/components/activity-calendar";
@@ -70,6 +71,7 @@ export default async function Home({
         <span>01 — {String(challenges.length).padStart(2,"0")}</span>
       </div>
       <GameCards locale={locale} challenges={challenges} />
+      <SkillTestLinks locale={locale} />
       <DailyProgress locale={locale} today={today} />
       <ActivityCalendar locale={locale} today={today} />
       <div className="archive-teaser">

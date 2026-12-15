@@ -87,7 +87,7 @@ describe("SEO canonicalization and international versions", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-10-03T12:00:00Z"));
     const entries = sitemap();
-    expect(entries).toHaveLength(692);
+    expect(entries).toHaveLength(696);
     const profileUrls = entries.filter(entry =>
       /\/(?:football-players|footballeurs|futbolistas|fussballspieler)\//.test(entry.url),
     ).map(entry => entry.url).sort();

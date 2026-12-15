@@ -1,6 +1,7 @@
 import { quizTopics, quizTopicPath } from "@/lib/knowledge-catalog";
 import { quizThemes, quizThemePath } from "@/lib/quiz-themes";
 import { gameAvailable } from "@/lib/challenges";
+import { skillTests, skillTestPaths } from "@/lib/skill-tests";
 import type { MetadataRoute } from "next";
 import { locales, gameIds, difficulties } from "@/lib/types";
 import { archiveDates, utcDay } from "@/lib/date";
@@ -35,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       suffix === "/privacy" ? "monthly" : "daily",
       suffix ? 0.5 : 1,
     );
+  for (const test of skillTests) add(skillTestPaths(test), "monthly", 0.8);
   for (const game of gameIds.filter(game => gameAvailable(game, utcDay())))
     for (const difficulty of game === "mines" ||
     game === "guess"
