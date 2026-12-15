@@ -4,7 +4,7 @@ import { locales } from "./types";
 type Localized = Record<Locale, string>;
 
 export type SkillTest = {
-  id: "typing";
+  id: "typing" | "click";
   slug: Localized;
   title: Localized;
   description: Localized;
@@ -22,6 +22,17 @@ export const skillTests: readonly SkillTest[] = [{
     de: "Tippe 30 Sekunden lang geläufige deutsche Wörter. Miss deine Tippgeschwindigkeit in Wörtern pro Minute und deine Genauigkeit.",
   },
   seconds: 30,
+}, {
+  id: "click",
+  slug: { en: "click-speed-test", fr: "test-vitesse-clic", es: "test-velocidad-clics", de: "klickgeschwindigkeit-test" },
+  title: { en: "Click speed test", fr: "Test de vitesse de clic", es: "Test de velocidad de clics", de: "Klickgeschwindigkeitstest" },
+  description: {
+    en: "How fast can you click in 10 seconds? Test your click speed with a mouse or touchscreen and measure your clicks per second.",
+    fr: "Combien de fois peux-tu cliquer en 10 secondes ? Teste ta vitesse à la souris ou sur écran tactile et mesure tes clics par seconde.",
+    es: "¿Cuántos clics puedes hacer en 10 segundos? Prueba tu velocidad con ratón o pantalla táctil y mide tus clics por segundo.",
+    de: "Wie oft klickst du in 10 Sekunden? Teste dein Tempo mit Maus oder Touchscreen und miss deine Klicks pro Sekunde.",
+  },
+  seconds: 10,
 }];
 
 export const skillTestPath = (locale: Locale, test: SkillTest) => `/${locale}/${test.slug[locale]}`;
