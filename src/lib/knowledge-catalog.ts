@@ -7,6 +7,42 @@ export type QuizTopic = { id: string; format?: "map"; slug: Localized; title: Lo
 const geography = languages("Geography", "Géographie", "Geografía", "Erdkunde"), science = languages("Science", "Sciences", "Ciencias", "Wissenschaft");
 export const quizTopics: QuizTopic[] = [
   {
+    id: "countries-central-america",
+    slug: languages("central-american-countries-quiz", "pays-amerique-centrale", "quiz-paises-centroamerica", "mittelamerika-laender-quiz"),
+    title: languages("The 7 countries of Central America", "Les 7 pays d’Amérique centrale", "Los 7 países de Centroamérica", "Die 7 Länder Mittelamerikas"),
+    description: languages(
+      "Can you name the seven countries of the Central American isthmus? Type the countries in any order in 75 seconds, using cities and landmarks as clues.",
+      "Cite les sept pays d’Amérique centrale en 75 secondes. Tape leurs noms dans l’ordre de ton choix, avec des villes et des lieux comme indices.",
+      "Nombra los siete países del istmo centroamericano en 75 segundos. Escribe sus nombres en cualquier orden con pistas de ciudades y lugares conocidos.",
+      "Nenne die sieben Länder der mittelamerikanischen Landbrücke in 75 Sekunden. Städte und Sehenswürdigkeiten helfen dir. Die Reihenfolge ist frei.",
+    ),
+    scope: languages(
+      "The seven countries on the Central American isthmus, from Belize and Guatemala to Panama. This quiz excludes Mexico and the Caribbean islands.",
+      "Les sept pays de l’isthme centraméricain, du Belize et du Guatemala au Panama. Le Mexique et les îles des Caraïbes sont hors périmètre.",
+      "Los siete países del istmo centroamericano, de Belice y Guatemala a Panamá. México y las islas del Caribe quedan fuera.",
+      "Die sieben Staaten der mittelamerikanischen Landbrücke, von Belize und Guatemala bis Panama. Mexiko und die Karibikinseln gehören hier nicht dazu.",
+    ),
+    emoji: "🌎", count: 7, seconds: 75, category: geography,
+  },
+  {
+    id: "french-regions-before-2016",
+    slug: languages("former-french-regions-quiz", "anciennes-regions-france", "quiz-antiguas-regiones-francia", "frankreich-regionen-vor-2016-quiz"),
+    title: languages("The 22 French regions before 2016", "Les 22 anciennes régions de France", "Las 22 regiones francesas anteriores a 2016", "Die 22 Regionen Frankreichs vor 2016"),
+    description: languages(
+      "Name the 22 regions of metropolitan France before the 2016 reform. Use the former administrative seats as clues and type the regions in any order.",
+      "Retrouve les 22 régions de France métropolitaine avant la réforme de 2016. Réponds dans l’ordre de ton choix en t’aidant de leurs anciens chefs-lieux.",
+      "Encuentra las 22 regiones de la Francia metropolitana antes de la reforma de 2016. Sus antiguas capitales regionales te sirven de pista.",
+      "Nenne die 22 Regionen des europäischen Frankreichs vor der Reform von 2016. Die damaligen Verwaltungssitze dienen als Hinweise.",
+    ),
+    scope: languages(
+      "The 22 metropolitan regions as of 31 December 2015, including Corsica. Find each separate region that existed before the mergers.",
+      "Les 22 régions métropolitaines au 31 décembre 2015, Corse comprise. Retrouve chaque région telle qu’elle existait avant les fusions.",
+      "Las 22 regiones metropolitanas a 31 de diciembre de 2015, incluida Córcega. Encuentra las regiones que existían antes de las fusiones.",
+      "Die 22 Regionen im europäischen Frankreich am 31. Dezember 2015, einschließlich Korsika. Gesucht sind die Regionen vor den Zusammenschlüssen.",
+    ),
+    emoji: "🇫🇷", count: 22, seconds: 180, category: geography,
+  },
+  {
     id: "capitals-asia",
     slug: languages("asian-capitals-quiz", "quiz-capitales-asie", "quiz-capitales-de-asia", "hauptstaedte-asiens-quiz"),
     title: languages("Asian Capitals Quiz: 48 Countries", "Quiz des 48 capitales d’Asie", "Quiz de las 48 capitales de Asia", "Hauptstädte Asiens: Quiz mit 48 Ländern"),

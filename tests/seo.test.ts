@@ -124,7 +124,7 @@ describe("SEO canonicalization and international versions", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
     const entries = sitemap();
-    for (const id of ["capitals-asia", "f1-world-champions", "french-department-prefectures", "countries-bordering-france", "world-cup-hosts-by-edition", "flags-europe", "french-departments-by-number", "world-capitals", "periodic-table-elements", "ballon-dor-winners", "euro-winners", "capitals-africa", "ligue-1-champions", "premier-league-clubs-2026-27", "capitals-south-america", "world-cup-top-scorers", "europa-league-winners", "copa-america-winners", "flags-south-america", "bundesliga-clubs-2026-27", "capitals-southeast-asia"]) {
+    for (const id of ["countries-central-america", "french-regions-before-2016", "capitals-asia", "f1-world-champions", "french-department-prefectures", "countries-bordering-france", "world-cup-hosts-by-edition", "flags-europe", "french-departments-by-number", "world-capitals", "periodic-table-elements", "ballon-dor-winners", "euro-winners", "capitals-africa", "ligue-1-champions", "premier-league-clubs-2026-27", "capitals-south-america", "world-cup-top-scorers", "europa-league-winners", "copa-america-winners", "flags-south-america", "bundesliga-clubs-2026-27", "capitals-southeast-asia"]) {
       const topic = quizTopic(id)!;
       const urls = Object.fromEntries(locales.map(locale => [locale, siteOrigin + quizTopicPath(locale, topic)]));
       for (const url of Object.values(urls)) {
