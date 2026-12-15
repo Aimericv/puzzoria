@@ -99,6 +99,8 @@ it("selects observed server quiz cohorts, excluding the current owner, other top
 });
 
 it.each([
+  { topic: "countries-central-america", total: 7 },
+  { topic: "french-regions-before-2016", total: 22 },
   { topic: "ligue-1-clubs", total: 10 },
   { topic: "capitals-africa", total: 54 },
   { topic: "premier-league-clubs-2026-27", total: 20 },

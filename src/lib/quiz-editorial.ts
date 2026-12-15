@@ -5,6 +5,46 @@ const un = { name: "UN Statistics Division · M49", url: "https://unstats.un.org
 const eu = { name: "European Union · EU countries", url: "https://european-union.europa.eu/principles-countries-history/eu-countries_en" };
 const uefa = { name: "UEFA · Champions League history", url: "https://www.uefa.com/uefachampionsleague/history/winners/" };
 export const quizEditorial: Record<string, Guide> = {
+  "countries-central-america": {
+    method: l(
+      "Use the landmarks as memory cues. If you get stuck, picture the isthmus from north to south, separating the countries on the Caribbean coast from those further inland or on the Pacific side.",
+      "Aide-toi des lieux indiqués. Si tu bloques, remonte l’isthme du Panama vers le nord et pense aux pays qui touchent la mer des Caraïbes ou le Pacifique.",
+      "Usa los lugares como pistas. Si te atascas, recorre mentalmente el istmo desde Panamá hacia el norte y piensa qué países tienen costa en el Caribe o el Pacífico.",
+      "Nutze die genannten Orte als Hinweise. Wenn du nicht weiterkommst, gehe die Landbrücke von Panama aus nach Norden durch und denke an die Karibik- und Pazifikküsten.",
+    ),
+    pitfall: l(
+      "Enter a country for each clue, even if the clue is a capital. The seven-answer scope is the isthmus, which is narrower than the UN M49 Central America grouping.",
+      "Les indices peuvent être des capitales. La réponse attendue est toujours un pays. Le jeu suit le périmètre de l’isthme, plus restreint que le groupe Amérique centrale de la nomenclature M49.",
+      "Algunas pistas son capitales. La respuesta siempre es un país del istmo, un ámbito más reducido que la región Centroamérica de la clasificación M49.",
+      "Einige Hinweise nennen Hauptstädte. Gesucht ist stets ein Staat der Landbrücke. Dieser Umfang ist kleiner als die Mittelamerika-Gruppe der UN-Klassifikation M49.",
+    ),
+    sources: [
+      { name: "IDB · Central American isthmus", url: "https://publications.iadb.org/publications/english/document/An-Enduring-Partnership-for-Development-Central-America-and-the-IDB-since-1990.pdf#page=5" },
+      { name: "UNESCO · Tikal", url: "https://whc.unesco.org/en/list/64/" },
+      { name: "UNESCO · Copán", url: "https://whc.unesco.org/en/list/129/" },
+      { name: "UNESCO · Joya de Cerén", url: "https://whc.unesco.org/en/list/675/" },
+      { name: "Autoridad del Canal de Panamá · Miraflores", url: "https://pancanal.com/en/design-of-the-locks/" },
+    ],
+  },
+  "french-regions-before-2016": {
+    method: l(
+      "Use each 2015 administrative seat to recall its region. Start with the seats you recognise, then review the gaps and compare with the current regions quiz.",
+      "Pars des chefs-lieux de 2015 que tu reconnais. Après la manche, relis les régions oubliées et compare leur découpage à celui présenté dans le quiz des régions actuelles.",
+      "Empieza por las capitales regionales de 2015 que reconozcas. Después revisa las regiones olvidadas y compáralas con el quiz de las regiones actuales.",
+      "Beginne mit den Verwaltungssitzen von 2015, die du erkennst. Sieh dir danach die fehlenden Regionen an und vergleiche ihre Grenzen mit dem Quiz zu den heutigen Regionen.",
+    ),
+    pitfall: l(
+      "The 2016 reform reduced metropolitan France from 22 regions to 13. A merged region’s modern name cannot stand in for its former components. The 22 include regions whose boundaries stayed the same.",
+      "La réforme de 2016 a fait passer la métropole de 22 à 13 régions. Le nom d’une région fusionnée ne remplace pas ses anciennes composantes. Les régions restées inchangées comptent aussi.",
+      "La reforma de 2016 redujo de 22 a 13 las regiones metropolitanas. El nombre de una región fusionada no sustituye al de sus componentes anteriores. También cuentan las regiones que conservaron sus límites.",
+      "Die Reform von 2016 verringerte die Zahl der Regionen im europäischen Frankreich von 22 auf 13. Der neue Name einer fusionierten Region ersetzt ihre früheren Bestandteile nicht. Unveränderte Regionen zählen ebenfalls.",
+    ),
+    sources: [
+      { name: "Insee · Code officiel géographique 2015", url: "https://www.insee.fr/fr/information/2560698" },
+      { name: "Insee · Réforme territoriale de 2016", url: "https://www.insee.fr/fr/statistiques/2569310?sommaire=2587886" },
+      { name: "Légifrance · Loi du 16 janvier 2015", url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000030109622" },
+    ],
+  },
   "f1-world-champions": {
     method: l(
       "Recognise a driver by the sequence of their title years. Start with recent seasons, then go back through the decades. The years listed on each row all belong to the same driver.",
