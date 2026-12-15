@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { RotateCcw } from "lucide-react";
 import { rt } from "@/lib/retention-i18n";
 import { skillCopy } from "@/lib/skill-tests";
-import { smoothScrollTo } from "@/lib/smooth-scroll";
 import {
   TYPING_DRILL_SECONDS, TYPING_INPUT_LIMIT, TYPING_SECONDS,
   sameTypingText, typingInsertions, typingLetters, typingScore, typingWords, type TypingAccuracy,
@@ -21,7 +21,7 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
   const ui = typingCopy(locale);
   const shared = skillCopy[locale];
   const clock = usePracticeClock(TYPING_SECONDS);
-  const stage = useRef<HTMLElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
   const latest = useRef("");
   const [words, setWords] = useState(initialWords);
@@ -48,14 +48,16 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
     const seconds = letters.length ? TYPING_DRILL_SECONDS : TYPING_SECONDS;
     latest.current = "";
     composing.current = false;
-    setValue("");
-    setComposition(null);
-    setAccuracy(emptyAccuracy);
-    setWords(typingWords(locale, Math.random, letters));
-    setDuration(seconds);
-    clock.reset(seconds);
-    stage.current?.focus({ preventScroll: true });
-    if (stage.current) smoothScrollTo(stage.current);
+    // Make the field editable before requesting focus within the same tap or click.
+    flushSync(() => {
+      setValue("");
+      setComposition(null);
+      setAccuracy(emptyAccuracy);
+      setWords(typingWords(locale, Math.random, letters));
+      setDuration(seconds);
+      clock.reset(seconds);
+    });
+    input.current?.focus();
   }
 
   const typed = value.split(" ");
@@ -68,7 +70,7 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
 
   return (
     <>
-      <section ref={stage} className="play-surface skill-stage" data-typing-test tabIndex={-1} aria-label={ui.input}>
+      <section className="play-surface skill-stage" data-typing-test aria-label={ui.input}>
         <div className="skill-clock-row">
           <span>{duration === TYPING_DRILL_SECONDS ? ui.drillStart : ui.waiting}</span>
           <span role="timer" aria-label={shared.seconds}>{clock.seconds} s</span>
@@ -94,6 +96,7 @@ export function TypingTest({ locale, initialWords }: { locale: Locale; initialWo
         <p className="sr-only" aria-live="polite" lang={locale}>{words[active]}</p>
         <label className="typing-label" htmlFor="typing-words">{ui.input}</label>
         <input
+          ref={input}
           id="typing-words"
           className="typing-input"
           aria-describedby="typing-guidance"
